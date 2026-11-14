@@ -33,3 +33,6 @@ folder_structure.txt
 db_before_*.sqlite3
 enable_google_oauth.py
 
+
+__pycache__/
+*.py[cod]
