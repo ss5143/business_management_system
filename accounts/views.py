@@ -5,23 +5,19 @@ from django.contrib.auth import authenticate, login, logout
 
 def login_user(request):
 
+    if request.user.is_authenticated:
+        return redirect("home")
+
     if request.method == "POST":
 
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
 
-        # Empty fields check
         if not username or not password:
+            return render(request, "account/login.html", {
+                "error": "Username and Password are required."
+            })
 
-            return render(
-                request,
-                "login.html",
-                {
-                    "error": "Username and Password are required."
-                }
-            )
-
-        # Authenticate user
         user = authenticate(
             request,
             username=username,
@@ -29,34 +25,22 @@ def login_user(request):
         )
 
         if user is not None:
-
             login(request, user)
 
-            # Go to requested page if available
-            next_url = request.GET.get("next")
+            next_url = request.POST.get("next") or request.GET.get("next")
 
             if next_url:
                 return redirect(next_url)
 
             return redirect("home")
 
-        # Wrong username/password
-        return render(
-            request,
-            "login.html",
-            {
-                "error": "Invalid Username or Password"
-            }
-        )
+        return render(request, "account/login.html", {
+            "error": "Invalid Username or Password"
+        })
 
-    return render(
-        request,
-        "login.html"
-    )
+    return render(request, "login.html")
 
 
 def logout_user(request):
-
     logout(request)
-
     return redirect("login")

@@ -1,139 +1,511 @@
-
-{% extends "auth_base.html" %}
-{% load i18n %}
+﻿
 {% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-{% block content %}
-<style>
-    .google-wrapper {
-        min-height: 85vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 30px 15px;
-    }
+    <title>Business Management System | Sign In</title>
 
-    .google-card {
-        width: 100%;
-        max-width: 460px;
-        padding: 32px;
-        background: #111c2b;
-        border: 1px solid #263849;
-        border-radius: 22px;
-        color: #f8fafc;
-        text-align: center;
-        box-shadow: 0 20px 60px rgba(0,0,0,.3);
-    }
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    .brand-icon {
-        width: 58px;
-        height: 58px;
-        margin: 0 auto 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 16px;
-        background: #22c55e;
-        color: #07130c;
-        font-size: 32px;
-        font-weight: 900;
-    }
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
-    .google-card h2 {
-        font-weight: 800;
-        letter-spacing: 1px;
-    }
-
-    .google-subtitle {
-        color: #94a3b8;
-        font-size: 14px;
-        line-height: 1.7;
-    }
-
-    .google-info {
-        background: #0b1220;
-        border: 1px solid #263849;
-        border-radius: 12px;
-        padding: 16px;
-        color: #cbd5e1;
-        font-size: 14px;
-        margin: 24px 0;
-    }
-
-    .google-btn {
-        width: 100%;
-        border: none;
-        border-radius: 10px;
-        padding: 14px;
-        background: #22c55e;
-        color: #07130c;
-        font-weight: 800;
-        transition: .2s;
-    }
-
-    .google-btn:hover {
-        background: #16a34a;
-        transform: translateY(-1px);
-    }
-
-    .back-link {
-        display: inline-block;
-        margin-top: 22px;
-        color: #4ade80;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    .back-link:hover {
-        text-decoration: underline;
-    }
-
-    @media (max-width: 480px) {
-        .google-card {
-            padding: 25px 18px;
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="version" content="v=3">
+    <style>
+        * {
+            box-sizing: border-box;
         }
-    }
-</style>
 
-<div class="google-wrapper">
-    <div class="google-card">
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(ellipse at 15% 15%, rgba(34,197,94,.13), transparent 40%),
+                radial-gradient(ellipse at 90% 85%, rgba(16,185,129,.10), transparent 40%),
+                #080d18;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
 
-        <div class="brand-icon">ϟ</div>
+        .auth-container {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            border: 1px solid #263345;
+            border-radius: 24px;
+            background: #111827;
+            box-shadow: 0 25px 80px rgba(0,0,0,.4);
+        }
 
-        <h2>LED FACTORY</h2>
+        .brand-panel {
+            padding: 55px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(145deg, #123b2b, #0b1721 75%);
+            border-right: 1px solid #263345;
+        }
 
-        <p class="google-subtitle">
-            Secure sign in with your Google account
-        </p>
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.5px;
+        }
 
-        <div class="google-info">
-            <div style="font-size:30px; margin-bottom:10px;">🌐</div>
-            <strong>Sign In Via Google</strong>
-            <p class="mt-2 mb-0">
-                You are about to sign in using your Google account.
-                Continue to securely authenticate with Google.
-            </p>
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #22c55e;
+            color: #07130c;
+            font-size: 25px;
+            box-shadow: 0 0 28px rgba(34,197,94,.25);
+            flex-shrink: 0;
+        }
+
+        .brand-content h1 {
+            font-size: clamp(32px, 4vw, 43px);
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .brand-content h1 span {
+            color: #4ade80;
+        }
+
+        .brand-content p {
+            color: #b4c4d4;
+            line-height: 1.8;
+            font-size: 14px;
+            max-width: 350px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 25px;
+            color: #d5e5dc;
+            font-size: 13px;
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(34,197,94,.12);
+            color: #4ade80;
+            flex-shrink: 0;
+        }
+
+        .brand-footer {
+            color: #81938e;
+            font-size: 12px;
+        }
+
+        .form-panel {
+            padding: 48px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mobile-brand {
+            display: flex;
+        }
+
+        .welcome h2 {
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: -.8px;
+            margin-bottom: 9px;
+        }
+
+        .welcome p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 28px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 5px;
+            background: #0b1220;
+            border: 1px solid #263345;
+            border-radius: 12px;
+            margin-bottom: 27px;
+        }
+
+        .tab {
+            text-align: center;
+            text-decoration: none;
+            padding: 12px 8px;
+            border-radius: 8px;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .tab.active {
+            background: #22c55e;
+            color: #07130c;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #dbe4ee;
+        }
+
+        .field {
+            width: 100%;
+            padding: 13px 14px;
+            background: #0b1220;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #f8fafc;
+            outline: none;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .field::placeholder {
+            color: #64748b;
+        }
+
+        .field:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #22c55e;
+            color: #07130c;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .submit-btn:hover {
+            background: #4ade80;
+            transform: translateY(-1px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 23px 0;
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #263345;
+        }
+
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #172033;
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .google-btn:hover {
+            background: #202c40;
+            border-color: #64748b;
+        }
+
+        .google-icon {
+            width: 19px;
+            height: 19px;
+        }
+
+        .bottom-text {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .bottom-text a {
+            color: #4ade80;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .alert {
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+            }
+
+            .auth-container {
+                grid-template-columns: 1fr;
+                max-width: 460px;
+                min-height: auto;
+                margin: auto 0;
+            }
+
+            .brand-panel {
+                display: flex;
+            }
+
+            .form-panel {
+                padding: 32px 23px;
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 35px;
+                font-weight: 800;
+                font-size: 14px;
+            }
+
+            .mobile-brand .brand-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 21px;
+            }
+
+            .welcome h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <!-- Brand Panel -->
+    <section class="brand-panel">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+            <span>BUSINESS MANAGEMENT SYSTEM</span>
         </div>
 
-        <form method="post">
+        <div class="brand-content">
+
+            <h1>
+                Power your<br>
+                business with<br>
+                <span>smart management.</span>
+            </h1>
+
+            <p>
+                Manage your products, customers, orders and purchases
+                from one simple business dashboard.
+            </p>
+
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <span>Organized business management</span>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <span>Sales and purchase tracking</span>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <span>Access your account securely</span>
+            </div>
+
+        </div>
+
+        <div class="brand-footer">
+            &copy; {% now "Y" %} Business Management System. All rights reserved.
+        </div>
+
+    </section>
+
+
+    <!-- Login Form -->
+    <section class="form-panel">
+
+        <div class="mobile-brand">
+            <div class="brand-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+            <span>BUSINESS MANAGEMENT SYSTEM</span>
+        </div>
+
+        <div class="welcome">
+            <h2>Welcome back</h2>
+            <p>Sign in to continue to your dashboard.</p>
+        </div>
+
+        <div class="tabs">
+            <a class="tab active" href="{% url 'login' %}">
+                Sign In
+            </a>
+
+            <a class="tab" href="{% url 'account_signup' %}">
+                Sign Up
+            </a>
+        </div>
+
+
+        <!-- Error Messages -->
+        {% if error %}
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- Username Login -->
+        <form method="POST" action="{% url 'login' %}">
             {% csrf_token %}
 
-            {% if process == "connect" %}
-                <button class="google-btn" type="submit">
-                    Connect Google Account &rarr;
-                </button>
-            {% else %}
-                <button class="google-btn" type="submit">
-                    Continue with Google &rarr;
-                </button>
-            {% endif %}
+            <div class="form-group">
+                <label class="field-label" for="username">
+                    Username
+                </label>
+
+                <input
+                    id="username"
+                    type="text"
+                    name="username"
+                    class="field"
+                    placeholder="Enter your username"
+                    autocomplete="username"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="password">
+                    Password
+                </label>
+
+                <input
+                    id="password"
+                    type="password"
+                    name="password"
+                    class="field"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Sign In <i class="bi bi-arrow-right"></i>
+            </button>
+
         </form>
 
-        <a class="back-link" href="{% url 'account_login' %}">
-            &larr; Back to Sign In
-        </a>
 
-    </div>
+        <div class="divider">
+            OR CONTINUE WITH
+        </div>
+
+
+        <!-- Google Login -->
+        <form method="post" action="{% provider_login_url 'google' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="google-btn">
+
+                <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.63 5.92c4.45-4.11 7.14-10.16 7.14-17.57z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.88l-7.63-5.92c-2.12 1.42-4.82 2.26-8.27 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+
+                Continue with Google
+
+            </button>
+        </form>
+
+
+        <div class="bottom-text">
+            New to Business Management System?
+            <a href="{% url 'account_signup' %}">
+                Create an account
+            </a>
+        </div>
+
+    </section>
+
 </div>
-{% endblock %}
+
+</body>
+</html>

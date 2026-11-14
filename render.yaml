@@ -13,7 +13,7 @@ services:
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
         value: led-factory.onrender.com
-       - key: DJANGO_CSRF_TRUSTED_ORIGINS
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
         value: https://led-factory.onrender.com
       - key: DATABASE_URL
         fromDatabase:

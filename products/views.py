@@ -46,8 +46,9 @@ def home(request):
          Product.objects
           .filter(user=request.user)
            .filter(
-              models.Q(category__icontains=search)
-             | models.Q(watt__icontains=search)
+              models.Q(name__icontains=search)
+              | models.Q(category__icontains=search)
+              | models.Q(sku__icontains=search)
          )
         .order_by("id")
     )
@@ -162,7 +163,6 @@ def home(request):
     recent_purchases = (
     Purchase.objects
     .filter(user=request.user)
-    .select_related("product")
     .order_by("-id")[:5]
     )
     # =====================================================
@@ -218,8 +218,8 @@ def home(request):
     )
 
     today_purchases = Purchase.objects.filter(
-     user=request.user,
-     date=today,
+         user=request.user,
+         date__date=today,
     )
     # =====================================================
     # TODAY SOLD
@@ -321,19 +321,6 @@ def home(request):
         )
 
         # -------------------------------------------------
-        # PURCHASED
-        # -------------------------------------------------
-
-        purchased = (
-            Purchase.objects
-            .filter(product=product,user=request.user,)
-            .aggregate(
-                total=Sum("quantity")
-            )["total"]
-            or 0
-        )
-
-        # -------------------------------------------------
         # SALES
         # -------------------------------------------------
 
@@ -362,7 +349,6 @@ def home(request):
         product_sales.append({
             "product": product,
             "sold": sold,
-            "purchased": purchased,
             "stock": product.stock,
             "sales": sales,
             "profit": product_profit,
@@ -619,10 +605,10 @@ def export_products_excel(request):
     ws.title = "Products"
 
     ws.append([
-        "Product",
+        "Product Name",
         "Category",
-        "Brand",
-        "Watt",
+        "SKU",
+        "Unit",
         "Sale Price",
         "Purchase Price",
         "Stock",
@@ -637,10 +623,10 @@ def export_products_excel(request):
     for product in products:
 
         ws.append([
-            f"{product.category} - {product.watt}W",
+            product.name,
             product.category,
-            f"{product.category} - {product.watt}W",
-            product.watt,
+            product.sku,
+            product.unit,
             product.sale_price,
             product.purchase_price,
             product.stock,

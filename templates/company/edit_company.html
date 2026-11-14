@@ -1,73 +1,327 @@
 
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-<div class="container mt-4 mb-5">
-    <div class="card shadow p-4 mx-auto" style="max-width: 700px;">
-        <h2 class="mb-2">Company Settings</h2>
-        <p class="text-muted">Apni invoice ki company details edit karein.</p>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-success">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
+<style>
+    .company-settings-wrapper {
+        max-width: 850px;
+        margin: 35px auto 60px;
+        padding: 0 15px;
+    }
 
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <input type="hidden" name="next"
-                   value="{{ request.GET.next }}">
+    .settings-card {
+        background: #111c2b;
+        border: 1px solid #263849;
+        border-radius: 20px;
+        overflow: hidden;
+        color: #f8fafc;
+        box-shadow: 0 15px 45px rgba(0,0,0,.22);
+    }
 
-            <div class="mb-3">
-                <label class="form-label">Company Name</label>
-                <input type="text" name="name" class="form-control"
-                       value="{{ company.name }}" required>
-            </div>
+    .settings-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg, #172c40, #0f4dd4);
+        border-bottom: 3px solid #22c55e;
+    }
 
-            <div class="mb-3">
-                <label class="form-label">Phone Number</label>
-                <input type="text" name="phone" class="form-control"
-                       value="{{ company.phone }}" required>
-            </div>
+    .settings-header h2 {
+        font-size: 24px;
+        font-weight: 800;
+        margin: 0;
+    }
 
-            <div class="mb-3">
-                <label class="form-label">Address</label>
-                <textarea name="address" class="form-control"
-                          rows="3" required>{{ company.address }}</textarea>
-            </div>
+    .settings-header p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin: 8px 0 0;
+    }
 
-            <div class="mb-3">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control"
-                       value="{{ company.email }}">
-            </div>
+    .settings-body {
+        padding: 30px;
+    }
 
-            <div class="mb-3">
-                <label class="form-label">Website</label>
-                <input type="text" name="website" class="form-control"
-                       value="{{ company.website }}">
-            </div>
+    .settings-card .form-label {
+        color: #dbe4ee;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
 
-            {% if company.logo %}
-                <div class="mb-3">
-                    <label class="form-label">Current Logo</label><br>
-                    <img src="{{ company.logo.url }}" alt="Company Logo"
-                         style="max-width: 150px; max-height: 100px; object-fit: contain;">
-                </div>
+    .settings-card .form-control {
+        background: #0b1220;
+        border: 1px solid #334155;
+        color: #f8fafc;
+        border-radius: 10px;
+        padding: 12px 14px;
+    }
+
+    .settings-card .form-control:focus {
+        background: #0b1220;
+        color: #fff;
+        border-color: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34,197,94,.12);
+    }
+
+    .settings-card input::placeholder,
+    .settings-card textarea::placeholder {
+        color: #64748b;
+    }
+
+    .settings-card input[type="file"] {
+        padding: 9px;
+    }
+
+    .settings-card input[type="file"]::file-selector-button {
+        background: #263849;
+        color: #fff;
+        border: none;
+        border-radius: 7px;
+        padding: 7px 12px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .section-title {
+        color: #4ade80;
+        font-weight: 700;
+        font-size: 15px;
+        margin: 25px 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #263849;
+    }
+
+    .logo-preview {
+        background: #0b1220;
+        border: 1px dashed #475569;
+        border-radius: 12px;
+        padding: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 180px;
+        min-height: 120px;
+    }
+
+    .logo-preview img {
+        max-width: 150px;
+        max-height: 100px;
+        object-fit: contain;
+    }
+
+    .save-btn {
+        background: #22c55e;
+        border: none;
+        color: #07130c;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-weight: 800;
+        transition: .25s;
+    }
+
+    .save-btn:hover {
+        background: #16a34a;
+        color: #07130c;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(34,197,94,.2);
+    }
+
+    .back-btn {
+        border: 1px solid #475569;
+        color: #cbd5e1;
+        border-radius: 10px;
+        padding: 11px 20px;
+        text-decoration: none;
+        display: inline-block;
+        transition: .2s;
+    }
+
+    .back-btn:hover {
+        background: #263849;
+        color: #fff;
+    }
+
+    @media (max-width: 576px) {
+        .settings-header,
+        .settings-body {
+            padding: 22px 18px;
+        }
+
+        .settings-header h2 {
+            font-size: 21px;
+        }
+
+        .settings-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .settings-actions .btn,
+        .settings-actions a {
+            width: 100%;
+            text-align: center;
+            margin: 0 !important;
+        }
+    }
+</style>
+
+<div class="company-settings-wrapper">
+
+    <div class="settings-card">
+
+        <!-- Header -->
+        <div class="settings-header">
+            <h2>
+                <i class="bi bi-building-gear me-2"></i>
+                Company Settings
+            </h2>
+            <p>
+                Manage your company information and invoice details.
+            </p>
+        </div>
+
+        <div class="settings-body">
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
             {% endif %}
 
-            <div class="mb-4">
-                <label class="form-label">Change Logo</label>
-                <input type="file" name="logo" class="form-control"
-                       accept="image/*">
-            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
 
-            <button type="submit" class="btn btn-success">
-                Save Company Details
-            </button>
+                <input type="hidden" name="next"
+                       value="{{ request.GET.next }}">
 
-            <a href="/" class="btn btn-secondary ms-2">Back</a>
-        </form>
+                <h5 class="section-title">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Company Information
+                </h5>
+
+                <!-- Company Name -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-building me-1"></i>
+                        Company Name
+                    </label>
+                    <input type="text" name="name"
+                           class="form-control"
+                           value="{{ company.name }}"
+                           placeholder="Enter company name"
+                           required>
+                </div>
+
+                <!-- Phone -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-telephone me-1"></i>
+                        Phone Number
+                    </label>
+                    <input type="text" name="phone"
+                           class="form-control"
+                           value="{{ company.phone }}"
+                           placeholder="Enter phone number"
+                           required>
+                </div>
+
+                <!-- Address -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        Address
+                    </label>
+                    <textarea name="address"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter company address"
+                              required>{{ company.address }}</textarea>
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-envelope me-1"></i>
+                        Email Address
+                    </label>
+                    <input type="email" name="email"
+                           class="form-control"
+                           value="{{ company.email }}"
+                           placeholder="Enter email address">
+                </div>
+
+                <!-- Website -->
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="bi bi-globe me-1"></i>
+                        Website
+                    </label>
+                    <input type="text" name="website"
+                           class="form-control"
+                           value="{{ company.website }}"
+                           placeholder="https://example.com">
+                </div>
+
+                <!-- Logo -->
+                <h5 class="section-title">
+                    <i class="bi bi-image me-2"></i>
+                    Company Logo
+                </h5>
+
+                {% if company.logo %}
+                    <div class="mb-3">
+                        <label class="form-label d-block">
+                            Current Logo
+                        </label>
+
+                        <div class="logo-preview">
+                            <img src="{{ company.logo.url }}"
+                                 alt="Company Logo">
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        Upload New Logo
+                    </label>
+
+                    <input type="file" name="logo"
+                           class="form-control"
+                           accept="image/*">
+
+                    <small class="text-secondary d-block mt-2">
+                        Recommended: PNG or JPG with a clear background.
+                    </small>
+                </div>
+
+                <!-- Buttons -->
+                <div class="settings-actions d-flex gap-2 flex-wrap">
+
+                    <button type="submit" class="save-btn">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Company Details
+                    </button>
+
+                    <a href="{{ request.GET.next|default:'/' }}" class="back-btn">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to invoice
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
     </div>
 </div>
+
 {% endblock %}

@@ -3,6 +3,7 @@
 {% load socialaccount %}
 
 {% block content %}
+
 <style>
     .signup-wrapper {
         min-height: 85vh;
@@ -40,6 +41,7 @@
     .signup-card h2 {
         font-weight: 800;
         letter-spacing: 1px;
+        font-size: 23px;
     }
 
     .signup-subtitle {
@@ -64,6 +66,12 @@
         text-decoration: none;
         color: #cbd5e1;
         font-weight: 600;
+        transition: .2s;
+    }
+
+    .auth-tabs a:hover {
+        background: #1e293b;
+        color: #fff;
     }
 
     .auth-tabs a.active {
@@ -89,8 +97,14 @@
         outline: none;
     }
 
+    .signup-card input::placeholder {
+        color: #64748b;
+    }
+
     .signup-card input:focus,
     .signup-card select:focus {
+        background: #0b1220;
+        color: #fff;
         border-color: #22c55e;
         box-shadow: 0 0 0 3px rgba(34,197,94,.12);
     }
@@ -108,7 +122,8 @@
 
     .signup-btn:hover {
         background: #16a34a;
-        transform: translateY(-1px);
+        transform: translateY(-2px);
+        box-shadow: 0 7px 20px rgba(34,197,94,.2);
     }
 
     .auth-divider {
@@ -129,19 +144,25 @@
     }
 
     .google-btn {
-        display: block;
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
         padding: 12px;
-        border: 1px solid #334155;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
         text-decoration: none;
-        color: #f8fafc;
+        color: #111827;
+        font-weight: 600;
         transition: .2s;
     }
 
     .google-btn:hover {
-        background: #1e293b;
-        color: #4ade80;
+        background: #e2e8f0;
+        color: #111827;
+        transform: translateY(-1px);
     }
 
     .signup-footer {
@@ -166,34 +187,61 @@
         .signup-card {
             padding: 24px 18px;
         }
+
+        .signup-card h2 {
+            font-size: 19px;
+        }
     }
 </style>
 
 <div class="signup-wrapper">
     <div class="signup-card">
 
+        <!-- Brand -->
         <div class="text-center">
-            <div class="brand-icon">ϟ</div>
-            <h2>LED FACTORY</h2>
-            <p class="signup-subtitle">Create your account to get started</p>
+
+            <div class="brand-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+
+            <h2>BUSINESS MANAGEMENT SYSTEM</h2>
+
+            <p class="signup-subtitle">
+                Create your account to get started
+            </p>
+
         </div>
 
+        <!-- Login / Signup Tabs -->
         <div class="auth-tabs">
-            <a href="{% url 'account_login' %}">Sign In</a>
-            <a href="{% url 'account_signup' %}" class="active">Sign Up</a>
+
+            <a href="{% url 'account_login' %}">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+                Sign In
+            </a>
+
+            <a href="{% url 'account_signup' %}" class="active">
+                <i class="bi bi-person-plus me-1"></i>
+                Sign Up
+            </a>
+
         </div>
 
+        <!-- Form Errors -->
         {% if form.errors %}
             <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
                 Please correct the errors below.
             </div>
         {% endif %}
 
+        <!-- Signup Form -->
         <form method="post" action="{% url 'account_signup' %}">
             {% csrf_token %}
 
             {% for field in form %}
                 <div class="mb-3">
+
                     <label class="form-label" for="{{ field.id_for_label }}">
                         {{ field.label }}
                     </label>
@@ -207,33 +255,64 @@
                     {% endif %}
 
                     {% for error in field.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
+                        <div class="text-danger small mt-1">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            {{ error }}
+                        </div>
                     {% endfor %}
+
                 </div>
             {% endfor %}
 
             {% if redirect_field_value %}
-                <input type="hidden" name="{{ redirect_field_name }}"
-                       value="{{ redirect_field_value }}">
+                <input
+                    type="hidden"
+                    name="{{ redirect_field_name }}"
+                    value="{{ redirect_field_value }}"
+                >
             {% endif %}
 
             <button type="submit" class="signup-btn">
-                Create Account &rarr;
+                Create Account
+                <i class="bi bi-arrow-right ms-1"></i>
             </button>
+
         </form>
 
-        <div class="auth-divider">OR SIGN UP WITH</div>
+        <!-- Divider -->
+        <div class="auth-divider">
+            OR SIGN UP WITH
+        </div>
 
+        <!-- Google Signup -->
         <a href="{% provider_login_url 'google' process='signup' %}"
            class="google-btn">
-            🌐 &nbsp; Continue with Google
+
+            <svg width="20" height="20" viewBox="0 0 48 48"
+                 aria-hidden="true">
+                <path fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.25 5.48-4.72 7.18l7.62 5.91c4.45-4.1 7.14-10.14 7.14-17.56z"/>
+                <path fill="#FBBC05"
+                      d="M10.53 28.59A14.5 14.5 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.91-5.89l-7.62-5.91c-2.12 1.42-4.84 2.27-8.29 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+
+            Continue with Google
+
         </a>
 
+        <!-- Footer -->
         <p class="signup-footer">
             Already have an account?
-            <a href="{% url 'account_login' %}">Sign In</a>
+            <a href="{% url 'account_login' %}">
+                Sign In
+            </a>
         </p>
 
     </div>
 </div>
+
 {% endblock %}

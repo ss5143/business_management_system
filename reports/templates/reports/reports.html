@@ -3,45 +3,386 @@
 
 {% block content %}
 
-<div class="container-fluid mt-4">
+<style>
+    .reports-page {
+        color: #e2e8f0;
+        padding: 10px 0 30px;
+    }
 
-    <!-- =========================
-         HEADER
-    ========================== -->
+    .report-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    .report-heading h2 {
+        color: #f8fafc;
+        font-weight: 700;
+        font-size: 25px;
+        margin-bottom: 5px;
+    }
+
+    .report-heading p {
+        color: #94a3b8;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .btn-dashboard {
+        background: #334155;
+        color: #fff;
+        border: 1px solid #475569;
+        border-radius: 9px;
+        padding: 10px 17px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .btn-dashboard:hover {
+        background: #475569;
+        color: #fff;
+    }
+
+    .summary-card {
+        border: 1px solid #334155;
+        border-radius: 14px;
+        min-height: 135px;
+        overflow: hidden;
+        transition: 0.25s;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .summary-card .card-body {
+        padding: 22px;
+    }
+
+    .summary-card h6 {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 13px;
+        opacity: 0.9;
+    }
+
+    .summary-card h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .sales-summary {
+        background: linear-gradient(135deg, #166534, #15803d);
+    }
+
+    .quantity-summary {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .purchase-summary {
+        background: linear-gradient(135deg, #a16207, #ca8a04);
+        color: #fff;
+    }
+
+    .report-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 14px;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .report-card .card-header {
+        padding: 17px 22px;
+        border-bottom: 1px solid #334155;
+    }
+
+    .sales-header {
+        background: #172554;
+        color: #fff;
+    }
+
+    .purchase-header {
+        background: #14532d;
+        color: #fff;
+    }
+
+    .report-card .card-header h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .report-card .card-body {
+        padding: 20px;
+    }
+
+    .report-table {
+        width: 100%;
+        margin: 0;
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+
+    .report-table thead th {
+        background: #0f172a;
+        color: #cbd5e1;
+        padding: 14px 12px;
+        border-color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .report-table tbody td {
+        background: #1e293b;
+        color: #cbd5e1;
+        padding: 13px 12px;
+        border-color: #334155;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .report-table tbody tr:hover td {
+        background: #263449;
+    }
+
+    .sales-table {
+        min-width: 1100px;
+    }
+
+    .purchase-table {
+        min-width: 950px;
+    }
+
+    .customer-name,
+    .supplier-name {
+        color: #f8fafc;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .customer-name i,
+    .supplier-name i {
+        color: #22c55e;
+        margin-right: 5px;
+    }
+
+    .products-list {
+        min-width: 280px;
+    }
+
+    .product-box {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 9px;
+        padding: 10px;
+        margin-bottom: 7px;
+    }
+
+    .product-box:last-child {
+        margin-bottom: 0;
+    }
+
+    .product-name {
+        color: #f8fafc;
+        font-size: 13px;
+        margin-bottom: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .product-name i {
+        color: #facc15;
+        margin-right: 5px;
+    }
+
+    .product-details {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .category-badge {
+        background: #0e7490;
+        color: #e0f2fe;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .quantity-badge {
+        background: #1d4ed8;
+        color: #fff;
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .total-qty-badge {
+        display: inline-block;
+        background: #1d4ed8;
+        color: #fff;
+        padding: 7px 11px;
+        border-radius: 7px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .total-price {
+        color: #4ade80;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .date-text {
+        color: #f8fafc;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .time-text {
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pending {
+        background: #854d0e;
+        color: #fef08a;
+    }
+
+    .status-paid {
+        background: #166534;
+        color: #bbf7d0;
+    }
+
+    .status-delivered {
+        background: #155e75;
+        color: #cffafe;
+    }
+
+    .status-cancelled {
+        background: #991b1b;
+        color: #fecaca;
+    }
+
+    .status-other {
+        background: #475569;
+        color: #f1f5f9;
+    }
+
+    .purchase-product-box {
+        min-width: 200px;
+    }
+
+    .empty-state {
+        padding: 40px 15px !important;
+        text-align: center;
+        color: #94a3b8 !important;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 36px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h5 {
+        color: #cbd5e1;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+
+    .text-muted {
+        color: #94a3b8 !important;
+    }
+
+    @media (max-width: 768px) {
+        .report-heading h2 {
+            font-size: 21px;
+        }
+
+        .summary-card h2 {
+            font-size: 22px;
+        }
+
+        .report-card .card-body {
+            padding: 12px;
+        }
+
+        .summary-card .card-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="container-fluid reports-page">
+
+    <!-- HEADER -->
+    <div class="report-heading">
 
         <div>
-            <h2 class="fw-bold">📊 Business Reports</h2>
+            <h2>
+                <i class="bi bi-bar-chart-line-fill me-2 text-success"></i>
+                Business Reports
+            </h2>
 
-            <p class="text-muted mb-0">
-                LED Factory Business Summary
+            <p>
+                Business Management System Business Summary
             </p>
         </div>
 
-        <a href="/" class="btn btn-dark">
-            🏠 Dashboard
+        <a href="/" class="btn-dashboard">
+            <i class="bi bi-house-door-fill me-2"></i>
+            Dashboard
         </a>
 
     </div>
 
 
-    <!-- =========================
-         SUMMARY CARDS
-    ========================== -->
-
+    <!-- SUMMARY CARDS -->
     <div class="row g-4 mb-4">
 
-        <!-- TOTAL SALES -->
         <div class="col-md-4">
 
-            <div class="card bg-success text-white shadow-sm border-0 summary-card">
+            <div class="card summary-card sales-summary">
 
                 <div class="card-body">
 
-                    <h6>💰 Total Sales</h6>
+                    <h6>
+                        <i class="bi bi-cash-stack me-2"></i>
+                        Total Sales
+                    </h6>
 
-                    <h2 class="fw-bold mb-0">
+                    <h2>
                         Rs. {{ total_sales|floatformat:2 }}
                     </h2>
 
@@ -52,16 +393,18 @@
         </div>
 
 
-        <!-- TOTAL PURCHASED -->
         <div class="col-md-4">
 
-            <div class="card bg-primary text-white shadow-sm border-0 summary-card">
+            <div class="card summary-card quantity-summary">
 
                 <div class="card-body">
 
-                    <h6>📦 Total Purchased Qty</h6>
+                    <h6>
+                        <i class="bi bi-box-seam me-2"></i>
+                        Total Purchased Qty
+                    </h6>
 
-                    <h2 class="fw-bold mb-0">
+                    <h2>
                         {{ total_purchased }}
                     </h2>
 
@@ -72,16 +415,18 @@
         </div>
 
 
-        <!-- PURCHASE AMOUNT -->
         <div class="col-md-4">
 
-            <div class="card bg-warning text-dark shadow-sm border-0 summary-card">
+            <div class="card summary-card purchase-summary">
 
                 <div class="card-body">
 
-                    <h6>🚚 Purchase Amount</h6>
+                    <h6>
+                        <i class="bi bi-cart-check me-2"></i>
+                        Purchase Amount
+                    </h6>
 
-                    <h2 class="fw-bold mb-0">
+                    <h2>
                         Rs. {{ total_purchase_amount|floatformat:2 }}
                     </h2>
 
@@ -94,132 +439,88 @@
     </div>
 
 
-    <!-- =========================
-         SALES REPORT
-    ========================== -->
+    <!-- SALES REPORT -->
+    <div class="card report-card">
 
-    <div class="card shadow-sm border-0 mb-4 report-card">
+        <div class="card-header sales-header">
 
-        <div class="card-header bg-dark text-white">
-
-            <h5 class="mb-0">
-                🛒 Sales Report
+            <h5>
+                <i class="bi bi-receipt me-2"></i>
+                Sales Report
             </h5>
 
         </div>
-
 
         <div class="card-body">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle sales-table">
+                <table class="table table-hover align-middle report-table sales-table">
 
-                    <thead class="table-dark">
-
+                    <thead>
                         <tr>
-
-                            <th class="col-id">
-                                #
-                            </th>
-
-                            <th class="col-customer">
-                                Customer
-                            </th>
-
-                            <th class="col-products">
-                                Products
-                            </th>
-
-                            <th class="col-qty">
-                                Total Qty
-                            </th>
-
-                            <th class="col-total">
-                                Total
-                            </th>
-
-                            <th class="col-date">
-                                Date
-                            </th>
-
-                            <th class="col-status">
-                                Status
-                            </th>
-
+                            <th class="col-id">#</th>
+                            <th class="col-customer">Customer</th>
+                            <th class="col-products">Products</th>
+                            <th class="col-qty">Total Qty</th>
+                            <th class="col-total">Total</th>
+                            <th class="col-date">Date</th>
+                            <th class="col-status">Status</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
-                    {% for order in orders %}
+                        {% for order in orders %}
 
                         <tr>
 
-                            <!-- ORDER ID -->
                             <td>
-
-                                <strong>
-                                    #{{ order.id }}
-                                </strong>
-
+                                <strong>#{{ order.id }}</strong>
                             </td>
 
-
-                            <!-- CUSTOMER -->
                             <td>
-
                                 <div class="customer-name">
-                                    👤 {{ order.customer_name }}
+                                    <i class="bi bi-person-fill"></i>
+                                    {{ order.customer_name }}
                                 </div>
-
                             </td>
 
-
-                            <!-- PRODUCTS -->
                             <td>
 
                                 <div class="products-list">
 
                                     {% for item in order.items.all %}
 
-                                        <div class="product-box">
+                                    <div class="product-box">
 
-                                            <!-- PRODUCT CATEGORY -->
-                                            <div class="product-name">
+                                        <div class="product-name">
+                                            <i class="bi bi-lightbulb-fill"></i>
 
-                                                💡
+                                            <strong>
+                                                {{ item.product.name }}
+                                            </strong>
+                                        </div>
 
-                                                <strong>
-                                                    {{ item.product.category }}
-                                                </strong>
+                                        <div class="product-details">
 
-                                            </div>
+                                            <span class="category-badge">
+                                                {{ item.product.category }}
+                                            </span>
 
-
-                                            <!-- PRODUCT DETAILS -->
-                                            <div class="product-details">
-
-                                                <span class="watt-badge">
-                                                    ⚡ {{ item.product.watt }}W
-                                                </span>
-
-
-                                                <span class="quantity-badge">
-                                                    Qty: {{ item.quantity }}
-                                                </span>
-
-                                            </div>
+                                            <span class="quantity-badge">
+                                                Qty: {{ item.quantity }} {{ item.product.unit }}
+                                            </span>
 
                                         </div>
 
+                                    </div>
+
                                     {% empty %}
 
-                                        <span class="text-muted">
-                                            No products
-                                        </span>
+                                    <span class="text-muted">
+                                        No products
+                                    </span>
 
                                     {% endfor %}
 
@@ -227,31 +528,18 @@
 
                             </td>
 
-
-                            <!-- TOTAL QUANTITY -->
                             <td>
-
                                 <span class="total-qty-badge">
                                     {{ order.total_quantity }}
                                 </span>
-
                             </td>
 
-
-                            <!-- TOTAL PRICE -->
                             <td>
-
                                 <strong class="total-price">
-
-                                    Rs.
-                                    {{ order.total_price|floatformat:2 }}
-
+                                    Rs. {{ order.total_price|floatformat:2 }}
                                 </strong>
-
                             </td>
 
-
-                            <!-- DATE -->
                             <td>
 
                                 <div class="date-text">
@@ -264,32 +552,34 @@
 
                             </td>
 
-
-                            <!-- STATUS -->
                             <td>
 
                                 {% if order.status == "Pending" %}
 
                                     <span class="status-badge status-pending">
-                                        ⏳ Pending
+                                        <i class="bi bi-clock-history"></i>
+                                        Pending
                                     </span>
 
                                 {% elif order.status == "Paid" %}
 
                                     <span class="status-badge status-paid">
-                                        ✅ Paid
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Paid
                                     </span>
 
                                 {% elif order.status == "Delivered" %}
 
                                     <span class="status-badge status-delivered">
-                                        🚚 Delivered
+                                        <i class="bi bi-truck"></i>
+                                        Delivered
                                     </span>
 
                                 {% elif order.status == "Cancelled" %}
 
                                     <span class="status-badge status-cancelled">
-                                        ❌ Cancelled
+                                        <i class="bi bi-x-circle-fill"></i>
+                                        Cancelled
                                     </span>
 
                                 {% else %}
@@ -304,29 +594,23 @@
 
                         </tr>
 
-
-                    {% empty %}
+                        {% empty %}
 
                         <tr>
+                            <td colspan="7" class="empty-state">
 
-                            <td
-                                colspan="7"
-                                class="text-center py-5"
-                            >
+                                <i class="bi bi-inbox"></i>
 
-                                <h4>
-                                    📭 No Sales Found
-                                </h4>
+                                <h5>No Sales Found</h5>
 
-                                <p class="text-muted mb-0">
+                                <p>
                                     No sales orders have been created yet.
                                 </p>
 
                             </td>
-
                         </tr>
 
-                    {% endfor %}
+                        {% endfor %}
 
                     </tbody>
 
@@ -339,109 +623,64 @@
     </div>
 
 
-    <!-- =========================
-         PURCHASE REPORT
-    ========================== -->
+    <!-- PURCHASE REPORT -->
+    <div class="card report-card">
 
-    <div class="card shadow-sm border-0 report-card">
+        <div class="card-header purchase-header">
 
-        <div class="card-header bg-success text-white">
-
-            <h5 class="mb-0">
-                🚚 Purchase Report
+            <h5>
+                <i class="bi bi-cart-check-fill me-2"></i>
+                Purchase Report
             </h5>
 
         </div>
-
 
         <div class="card-body">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle purchase-table">
+                <table class="table table-hover align-middle report-table purchase-table">
 
-                    <thead class="table-dark">
-
+                    <thead>
                         <tr>
-
                             <th>#</th>
-
-                            <th>
-                                Supplier
-                            </th>
-
-                            <th>
-                                Product
-                            </th>
-
-                            <th>
-                                Qty
-                            </th>
-
-                            <th>
-                                Purchase Price
-                            </th>
-
-                            <th>
-                                Total
-                            </th>
-
-                            <th>
-                                Date
-                            </th>
-
+                            <th>Supplier</th>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Purchase Price</th>
+                            <th>Total</th>
+                            <th>Date</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
-                    {% for purchase in purchases %}
+                        {% for purchase in purchases %}
 
                         <tr>
 
-                            <!-- ID -->
                             <td>
-
-                                <strong>
-                                    #{{ purchase.id }}
-                                </strong>
-
+                                <strong>#{{ purchase.id }}</strong>
                             </td>
 
-
-                            <!-- SUPPLIER -->
                             <td>
-
                                 <div class="supplier-name">
-                                    🚚 {{ purchase.supplier }}
+                                    <i class="bi bi-truck"></i>
+                                    {{ purchase.supplier|default:"—" }}
                                 </div>
-
                             </td>
 
-
-                            <!-- PRODUCT -->
                             <td>
 
                                 <div class="purchase-product-box">
 
                                     <div class="product-name">
 
-                                        💡
+                                        <i class="bi bi-lightbulb-fill"></i>
 
                                         <strong>
-                                            {{ purchase.product.category }}
+                                            {{ purchase.product_name|default:"—" }}
                                         </strong>
-
-                                    </div>
-
-
-                                    <div class="product-details">
-
-                                        <span class="watt-badge">
-                                            ⚡ {{ purchase.product.watt }}W
-                                        </span>
 
                                     </div>
 
@@ -449,71 +688,47 @@
 
                             </td>
 
-
-                            <!-- QTY -->
                             <td>
-
                                 <span class="total-qty-badge">
                                     {{ purchase.quantity }}
                                 </span>
-
                             </td>
 
-
-                            <!-- PURCHASE PRICE -->
                             <td>
-
-                                Rs.
-                                {{ purchase.purchase_price|floatformat:2 }}
-
+                                Rs. {{ purchase.purchase_price|floatformat:2 }}
                             </td>
 
-
-                            <!-- TOTAL -->
                             <td>
-
-                                <strong>
-
-                                    Rs.
-                                    {{ purchase.total_amount|floatformat:2 }}
-
+                                <strong class="total-price">
+                                    Rs. {{ purchase.total_amount|floatformat:2 }}
                                 </strong>
-
                             </td>
 
-
-                            <!-- DATE -->
                             <td>
-
-                                {{ purchase.date|date:"d M Y" }}
-
+                                <div class="date-text">
+                                    {{ purchase.date|date:"d M Y" }}
+                                </div>
                             </td>
 
                         </tr>
 
-
-                    {% empty %}
+                        {% empty %}
 
                         <tr>
+                            <td colspan="7" class="empty-state">
 
-                            <td
-                                colspan="7"
-                                class="text-center py-5"
-                            >
+                                <i class="bi bi-inbox"></i>
 
-                                <h4>
-                                    📭 No Purchases Found
-                                </h4>
+                                <h5>No Purchases Found</h5>
 
-                                <p class="text-muted mb-0">
+                                <p>
                                     No purchase records have been created yet.
                                 </p>
 
                             </td>
-
                         </tr>
 
-                    {% endfor %}
+                        {% endfor %}
 
                     </tbody>
 
@@ -527,298 +742,4 @@
 
 </div>
 
-
-<!-- =========================
-     CUSTOM STYLE
-========================== -->
-
-<style>
-
-/* =========================
-   GENERAL
-========================== */
-
-.card {
-    border-radius: 12px;
-}
-
-.card-header {
-    border-radius: 12px 12px 0 0 !important;
-}
-
-.summary-card {
-    min-height: 125px;
-}
-
-.report-card {
-    overflow: hidden;
-}
-
-
-/* =========================
-   TABLE
-========================== */
-
-.table {
-    margin-bottom: 0;
-}
-
-.table th {
-    white-space: nowrap;
-    vertical-align: middle;
-}
-
-.table td {
-    vertical-align: middle;
-    padding: 14px 12px;
-}
-
-.table-responsive {
-    overflow-x: auto;
-}
-
-
-/* =========================
-   SALES TABLE WIDTH
-========================== */
-
-.sales-table {
-    min-width: 1100px;
-}
-
-.sales-table .col-id {
-    width: 65px;
-}
-
-.sales-table .col-customer {
-    width: 150px;
-    min-width: 150px;
-}
-
-.sales-table .col-products {
-    width: 330px;
-    min-width: 330px;
-}
-
-.sales-table .col-qty {
-    width: 100px;
-    min-width: 100px;
-}
-
-.sales-table .col-total {
-    width: 150px;
-    min-width: 150px;
-}
-
-.sales-table .col-date {
-    width: 170px;
-    min-width: 170px;
-}
-
-.sales-table .col-status {
-    width: 140px;
-    min-width: 140px;
-}
-
-
-/* =========================
-   PRODUCT BOX
-========================== */
-
-.products-list {
-    width: 100%;
-    min-width: 300px;
-}
-
-.product-box {
-    width: 100%;
-    background: #f8f9fa;
-    border: 1px solid #dee2e6;
-    border-radius: 9px;
-    padding: 10px 12px;
-    margin-bottom: 7px;
-}
-
-.product-box:last-child {
-    margin-bottom: 0;
-}
-
-.product-name {
-    color: #212529;
-    font-size: 15px;
-    line-height: 1.4;
-    margin-bottom: 7px;
-    white-space: normal;
-    word-break: break-word;
-}
-
-.product-details {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
-}
-
-
-/* =========================
-   WATT BADGE
-========================== */
-
-.watt-badge {
-    display: inline-block;
-    background: #0dcaf0;
-    color: #000;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-
-/* =========================
-   QUANTITY BADGE
-========================== */
-
-.quantity-badge {
-    display: inline-block;
-    background: #0d6efd;
-    color: #fff;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.total-qty-badge {
-    display: inline-block;
-    background: #0d6efd;
-    color: #fff;
-    padding: 7px 11px;
-    border-radius: 7px;
-    font-weight: 700;
-}
-
-
-/* =========================
-   CUSTOMER
-========================== */
-
-.customer-name {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-
-/* =========================
-   PRICE
-========================== */
-
-.total-price {
-    color: #198754;
-    white-space: nowrap;
-}
-
-
-/* =========================
-   DATE
-========================== */
-
-.date-text {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.time-text {
-    color: #6c757d;
-    white-space: nowrap;
-}
-
-
-/* =========================
-   STATUS
-========================== */
-
-.status-badge {
-    display: inline-block;
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.status-pending {
-    background: #ffc107;
-    color: #000;
-}
-
-.status-paid {
-    background: #198754;
-    color: #fff;
-}
-
-.status-delivered {
-    background: #0dcaf0;
-    color: #000;
-}
-
-.status-cancelled {
-    background: #dc3545;
-    color: #fff;
-}
-
-.status-other {
-    background: #6c757d;
-    color: #fff;
-}
-
-
-/* =========================
-   PURCHASE
-========================== */
-
-.purchase-table {
-    min-width: 950px;
-}
-
-.purchase-product-box {
-    min-width: 220px;
-}
-
-.supplier-name {
-    white-space: nowrap;
-    font-weight: 600;
-}
-
-
-/* =========================
-   MOBILE
-========================== */
-
-@media (max-width: 768px) {
-
-    .container-fluid {
-        padding-left: 10px;
-        padding-right: 10px;
-    }
-
-    .summary-card {
-        min-height: auto;
-    }
-
-    .card-body {
-        padding: 12px;
-    }
-
-    .products-list {
-        min-width: 280px;
-    }
-
-}
-
-</style>
-
 {% endblock %}
-

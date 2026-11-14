@@ -1,405 +1,614 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
-<div style="
-    max-width:1000px;
-    margin:30px auto;
-    padding:25px;
-    background:#ffffff;
-    border-radius:15px;
-    box-shadow:0 5px 25px rgba(0,0,0,0.08);
-">
-
-<!-- HEADER -->
-
-<div style="
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-">
-
-    <div>
-
-        <h2 style="margin:0;">
-            ✏️ Edit Order #{{ order.id }}
-        </h2>
-
-        <p style="margin-top:8px;">
-            Customer:
-            <strong>{{ order.customer_name }}</strong>
-        </p>
-
-    </div>
-
-    <a href="{% url 'orders:orders' %}"
-       style="
-       text-decoration:none;
-       background:#6b7280;
-       color:white;
-       padding:10px 18px;
-       border-radius:8px;
-       ">
-        ← Back
-    </a>
-
-</div>
-
-
-<!-- ========================= -->
-<!-- CURRENT ORDER PRODUCTS -->
-<!-- ========================= -->
-
-<h3>📦 Order Products</h3>
-
-<form method="POST">
-
-    {% csrf_token %}
-
-    <table style="
-        width:100%;
-        border-collapse:collapse;
-        margin-top:15px;
-    ">
-
-        <thead>
-
-            <tr style="background:#166534;color:white;">
-
-                <th style="padding:12px;text-align:left;">
-                    Product
-                </th>
-
-                <th style="padding:12px;">
-                    Current Qty
-                </th>
-
-                <th style="padding:12px;">
-                    New Qty
-                </th>
-
-                <th style="padding:12px;">
-                    Sale Price
-                </th>
-
-                <th style="padding:12px;">
-                    Action
-                </th>
-
-            </tr>
-
-        </thead>
-
-
-        <tbody>
-
-            {% for item in items %}
-
-            <tr style="border-bottom:1px solid #ddd;">
-
-                <!-- PRODUCT -->
-
-                <td style="padding:12px;">
-
-                    💡
-
-                    <strong>
-                        {{ item.product.category }}
-                    </strong>
-
-                    <span style="
-                        background:#2563eb;
-                        color:white;
-                        padding:4px 8px;
-                        border-radius:5px;
-                        font-size:13px;
-                        margin-left:5px;
-                    ">
-                        {{ item.product.watt }}W
-                    </span>
-
-                </td>
-
-
-                <!-- CURRENT QTY -->
-
-                <td style="
-                    padding:12px;
-                    text-align:center;
-                ">
-
-                    {{ item.quantity }}
-
-                </td>
-
-
-                <!-- NEW QTY -->
-
-                <td style="
-                    padding:12px;
-                    text-align:center;
-                ">
-
-                    <input
-                        type="number"
-                        name="quantity_{{ item.id }}"
-                        value="{{ item.quantity }}"
-                        min="0"
-                        style="
-                            width:100px;
-                            padding:8px;
-                            border:1px solid #ccc;
-                            border-radius:6px;
-                            text-align:center;
-                        "
-                    >
-
-                </td>
-
-
-                <!-- SALE PRICE EDITABLE -->
-
-                <td style="
-                    padding:12px;
-                    text-align:center;
-                ">
-
-                    <div style="
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        gap:5px;
-                    ">
-
-                        <span style="
-                            font-weight:bold;
-                            color:#374151;
-                        ">
-                            Rs.
-                        </span>
-
-                        <input
-                            type="number"
-                            name="sale_price_{{ item.id }}"
-                            value="{{ item.unit_price }}"
-                            min="0"
-                            step="0.01"
-                            required
-                            style="
-                                width:130px;
-                                padding:8px;
-                                border:1px solid #2563eb;
-                                border-radius:6px;
-                                text-align:center;
-                                font-weight:bold;
-                                color:#111827;
-                                background:#f8fafc;
-                            "
-                        >
-
-                    </div>
-
-                </td>
-
-
-                <!-- DELETE -->
-
-                <td style="
-                    padding:12px;
-                    text-align:center;
-                ">
-
-                    <button
-                        type="submit"
-                        name="delete_item"
-                        value="{{ item.id }}"
-                        onclick="
-                            return confirm(
-                                'Delete {{ item.product.category }} - {{ item.product.watt }}W from this order?'
-                            );
-                        "
-                        style="
-                            background:#dc2626;
-                            color:white;
-                            border:0;
-                            padding:8px 14px;
-                            border-radius:7px;
-                            cursor:pointer;
-                        "
-                    >
-                        🗑️ Delete
-                    </button>
-
-                </td>
-
-            </tr>
-
-            {% empty %}
-
-            <tr>
-
-                <td
-                    colspan="5"
-                    style="
-                        padding:30px;
-                        text-align:center;
-                        color:#777;
-                    "
-                >
-                    No products in this order.
-                </td>
-
-            </tr>
-
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-
-    <!-- UPDATE BUTTON -->
-
-    <div style="
-        margin-top:20px;
-        display:flex;
-        gap:10px;
-    ">
-
-        <button
-            type="submit"
-            name="update_order"
-            value="1"
-            style="
-                background:#166534;
-                color:white;
-                border:0;
-                padding:12px 22px;
-                border-radius:8px;
-                cursor:pointer;
-                font-size:15px;
-                font-weight:bold;
-            "
-        >
-            💾 Update Order
-        </button>
-
-
-        <a
-            href="{% url 'orders:orders' %}"
-            style="
-                background:#6b7280;
-                color:white;
-                padding:12px 22px;
-                border-radius:8px;
-                text-decoration:none;
-            "
-        >
-            Cancel
+<div class="container-fluid edit-order-container py-4">
+
+    <!-- HEADER -->
+    <div class="page-heading mb-4">
+
+        <div>
+            <h2>
+                <i class="bi bi-pencil-square"></i>
+                Edit Order #{{ order.id }}
+            </h2>
+
+            <p>
+                Customer:
+                <strong>{{ order.customer_name }}</strong>
+            </p>
+        </div>
+
+        <a href="{% url 'orders:orders' %}" class="btn btn-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Orders
         </a>
 
     </div>
 
-</form>
+    <!-- CURRENT ORDER PRODUCTS -->
+    <div class="card order-card mb-4">
 
-<!-- ========================= -->
-<!-- ADD NEW PRODUCT -->
-<!-- ========================= -->
+        <div class="card-header order-card-header">
+            <h5>
+                <i class="bi bi-box-seam"></i>
+                Order Products
+            </h5>
+        </div>
 
-<div class="mt-4">
+        <div class="card-body p-4">
 
-    <h4>➕ Add Product to This Order</h4>
+            <form method="POST">
 
-    <form method="POST">
+                {% csrf_token %}
 
-        {% csrf_token %}
+                <div class="table-responsive">
 
-        <div class="mb-3">
+                    <table class="table order-table align-middle">
 
-            <label class="form-label">
-                <strong>Product</strong>
-            </label>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-center">Current Qty</th>
+                                <th class="text-center">New Qty</th>
+                                <th class="text-center">Sale Price</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
 
-            <select
-                name="product_id"
-                class="form-control"
-                required
-            >
+                        <tbody>
 
-                <option value="">
-                    -- Select Product --
-                </option>
+                            {% for item in items %}
 
-                {% for product in available_products %}
+                            <tr>
 
-                    <option value="{{ product.id }}">
+                                <!-- PRODUCT -->
+                                <td>
+                                    <div class="product-info">
 
-                        {{ product.category }} - {{ product.watt }}W
-                        — Rs. {{ product.sale_price }}
-                        — Stock: {{ product.stock }}
+                                        <span class="product-icon">
+                                            <i class="bi bi-box-seam"></i>
+                                        </span>
 
-                    </option>
+                                        <div>
+                                            <strong>{{ item.product.name }}</strong>
+                                            <small>{{ item.product.unit }}</small>
+                                        </div>
 
-                {% endfor %}
+                                    </div>
+                                </td>
 
-            </select>
+                                <!-- CURRENT QUANTITY -->
+                                <td class="text-center">
+                                    <span class="quantity-badge">
+                                        {{ item.quantity }}
+                                    </span>
+                                </td>
+
+                                <!-- NEW QUANTITY -->
+                                <td class="text-center">
+
+                                    <input
+                                        type="number"
+                                        name="quantity_{{ item.id }}"
+                                        value="{{ item.quantity }}"
+                                        min="0"
+                                        class="form-control quantity-input"
+                                    >
+
+                                </td>
+
+                                <!-- SALE PRICE -->
+                                <td>
+
+                                    <div class="price-input">
+
+                                        <span>Rs.</span>
+
+                                        <input
+                                            type="number"
+                                            name="sale_price_{{ item.id }}"
+                                            value="{{ item.unit_price }}"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                            class="form-control"
+                                        >
+
+                                    </div>
+
+                                </td>
+
+                                <!-- DELETE -->
+                                <td class="text-center">
+
+                                    <button
+                                        type="submit"
+                                        name="delete_item"
+                                        value="{{ item.id }}"
+                                        onclick="return confirm('Delete {{ item.product.name }} - {{ item.product.unit }} from this order?');"
+                                        class="btn btn-delete"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                        Delete
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="5" class="empty-row">
+                                    <i class="bi bi-inbox"></i>
+                                    <p>No products in this order.</p>
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- UPDATE BUTTONS -->
+                <div class="form-actions">
+
+                    <button
+                        type="submit"
+                        name="update_order"
+                        value="1"
+                        class="btn btn-update"
+                    >
+                        <i class="bi bi-floppy"></i>
+                        Update Order
+                    </button>
+
+                    <a
+                        href="{% url 'orders:orders' %}"
+                        class="btn btn-back"
+                    >
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
 
         </div>
 
+    </div>
 
-        <div class="mb-3">
 
-            <label class="form-label">
-                <strong>Quantity</strong>
-            </label>
+    <!-- ADD NEW PRODUCT -->
+    <div class="card order-card">
 
-            <input
-                type="number"
-                name="quantity"
-                class="form-control"
-                min="1"
-                value="1"
-                required
-            >
+        <div class="card-header add-product-header">
+            <h5>
+                <i class="bi bi-plus-circle"></i>
+                Add Product to This Order
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- PRODUCT -->
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        <i class="bi bi-box-seam"></i>
+                        Product
+                    </label>
+
+                    <select
+                        name="product_id"
+                        class="form-select"
+                        required
+                    >
+
+                        <option value="">
+                            -- Select Product --
+                        </option>
+
+                        {% for product in available_products %}
+
+                        <option value="{{ product.id }}">
+
+                            {{ product.name }}
+                            — Rs. {{ product.sale_price }}
+                            — Stock: {{ product.stock }} {{ product.unit }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="row">
+
+                    <!-- QUANTITY -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            <i class="bi bi-123"></i>
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            class="form-control"
+                            min="1"
+                            value="1"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- SALE PRICE -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            <i class="bi bi-currency-rupee"></i>
+                            Sale Price
+                        </label>
+
+                        <div class="price-input">
+
+                            <span>Rs.</span>
+
+                            <input
+                                type="number"
+                                name="sale_price"
+                                class="form-control"
+                                min="0"
+                                step="0.01"
+                                value="0.00"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    name="add_product"
+                    value="1"
+                    class="btn btn-add"
+                >
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+
+            </form>
 
         </div>
 
-
-        <div class="mb-3">
-
-            <label class="form-label">
-                <strong>Sale Price</strong>
-            </label>
-
-            <input
-                type="number"
-                name="sale_price"
-                class="form-control"
-                min="0"
-                step="0.01"
-                value="0.00"
-                required
-            >
-
-        </div>
-
-
-        <button
-            type="submit"
-            name="add_product"
-            value="1"
-            class="btn btn-success"
-        >
-            ➕ Add Product
-        </button>
-
-    </form>
+    </div>
 
 </div>
 
 
+<style>
 
-</div>
+/* MAIN */
+.edit-order-container {
+    color: #f1f5f9;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.page-heading h2 {
+    color: #f8fafc;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-heading h2 i {
+    color: #22c55e;
+}
+
+.page-heading p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.page-heading p strong {
+    color: #e2e8f0;
+}
+
+/* CARDS */
+.order-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.order-card-header,
+.add-product-header {
+    padding: 17px 22px;
+    color: white;
+    border-bottom: 1px solid #334155;
+}
+
+.order-card-header {
+    background: linear-gradient(135deg, #172554, #1e40af);
+}
+
+.add-product-header {
+    background: linear-gradient(135deg, #14532d, #166534);
+}
+
+.order-card-header h5,
+.add-product-header h5 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.order-card-header i,
+.add-product-header i {
+    margin-right: 8px;
+    color: #4ade80;
+}
+
+/* TABLE */
+.order-table {
+    color: #e2e8f0;
+    margin-bottom: 0;
+}
+
+.order-table thead th {
+    background: #172554;
+    color: #f8fafc;
+    padding: 15px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    border-bottom: 1px solid #334155;
+}
+
+.order-table tbody td {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 15px 12px;
+    border-bottom: 1px solid #334155;
+}
+
+.order-table tbody tr:hover td {
+    background: #263449;
+}
+
+/* PRODUCT */
+.product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.product-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e3a8a;
+    color: #60a5fa;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.product-info strong {
+    display: block;
+    color: #f8fafc;
+}
+
+.product-info small {
+    display: block;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+/* QUANTITY */
+.quantity-badge {
+    background: #172554;
+    color: #93c5fd;
+    padding: 7px 13px;
+    border-radius: 7px;
+    font-weight: 700;
+}
+
+.quantity-input {
+    width: 95px;
+    margin: auto;
+    text-align: center;
+}
+
+/* INPUTS */
+.form-control,
+.form-select {
+    background: #0f172a;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: #0f172a;
+    color: white;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
+}
+
+.form-select option {
+    background: #1e293b;
+    color: white;
+}
+
+.price-input {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.price-input span {
+    color: #4ade80;
+    font-weight: 700;
+}
+
+.price-input input {
+    width: 125px;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* LABELS */
+.form-label {
+    color: #e2e8f0;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.form-label i {
+    color: #4ade80;
+    margin-right: 5px;
+}
+
+/* BUTTONS */
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #334155;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+.btn-update {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: white;
+    border: none;
+}
+
+.btn-update:hover {
+    background: #15803d;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-back {
+    background: #334155;
+    color: white;
+    border: 1px solid #475569;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    background: #475569;
+    color: white;
+}
+
+.btn-delete {
+    background: #991b1b;
+    color: white;
+    border: none;
+    font-size: 13px;
+}
+
+.btn-delete:hover {
+    background: #dc2626;
+    color: white;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: white;
+    border: none;
+}
+
+.btn-add:hover {
+    background: #15803d;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* EMPTY */
+.empty-row {
+    text-align: center;
+    padding: 35px !important;
+    color: #94a3b8 !important;
+}
+
+.empty-row i {
+    font-size: 30px;
+    color: #64748b;
+}
+
+.empty-row p {
+    margin: 8px 0 0;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+    .page-heading h2 {
+        font-size: 22px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+    }
+
+    .order-card .card-body {
+        padding: 15px !important;
+    }
+
+    .order-table {
+        min-width: 750px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+
+}
+
+</style>
 
 {% endblock %}

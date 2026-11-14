@@ -1,348 +1,10 @@
+
 {% extends "base.html" %}
 
 {% block content %}
 
-<style>
-/* =========================
-   DASHBOARD
-========================= */
 
-.dashboard-title h2 {
-    font-weight: 700;
-    color: #146cc4;
-}
-
-.dashboard-title p {
-    color: #376ab1 !important;
-}
-
-/* =========================
-   DASHBOARD BOXES
-========================= */
-
-.dashboard-box {
-    position: relative;
-    min-height: 145px;
-    padding: 24px;
-    border-radius: 18px;
-    overflow: hidden;
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.10);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    transition: all 0.3s ease;
-}
-
-.dashboard-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
-}
-
-.dashboard-box h6 {
-    margin-bottom: 10px;
-    font-size: 14px;
-    font-weight: 600;
-    opacity: 0.9;
-}
-
-.dashboard-box h2 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 700;
-}
-
-.dashboard-box small {
-    display: block;
-    margin-top: 7px;
-    opacity: 0.7;
-}
-
-.dashboard-icon {
-    position: absolute;
-    right: 20px;
-    bottom: 15px;
-    font-size: 44px;
-    opacity: 0.20;
-}
-
-.products-box {
-    background: linear-gradient(135deg, #172554, #1d4ed8);
-}
-
-.sales-box {
-    background: linear-gradient(135deg, #14532d, #16a34a);
-}
-
-.purchase-box {
-    background: linear-gradient(135deg, #581c87, #9333ea);
-}
-
-/* Equal width cards */
-
-.dashboard-card,
-.today-card,
-.purchase-card,
-.stock-card {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-}
-
-/* =========================
-   TODAY CARDS
-========================= */
-
-.today-card,
-.chart-card,
-.recent-card {
-    background: #111827 !important;
-    border: 1px solid #334155 !important;
-    border-radius: 18px !important;
-    color: #fff;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.20);
-    overflow: hidden;
-}
-
-.today-card {
-    transition: all 0.3s ease;
-}
-
-.today-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.30);
-}
-
-.today-card .card-body {
-    padding: 25px;
-}
-
-.today-card h5,
-.chart-card .card-header,
-.recent-card .card-header {
-    color: #f8fafc;
-    font-weight: 600;
-}
-
-.today-card h3 {
-    margin-top: 8px;
-    margin-bottom: 0;
-    font-size: 25px;
-    font-weight: 700;
-    color: #22c55e;
-}
-
-.today-card h2 {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 700;
-    color: #38bdf8;
-}
-
-.text-muted {
-    color: #94a3b8 !important;
-}
-
-/* =========================
-   LOW STOCK
-========================= */
-
-.low-stock-alert {
-    background: rgba(127, 29, 29, 0.30) !important;
-    border: 1px solid #ef4444 !important;
-    color: #fecaca !important;
-    border-radius: 15px;
-}
-
-.low-stock-alert h5 {
-    color: #f87171;
-    font-weight: 700;
-}
-
-/* =========================
-   TABLES
-========================= */
-
-.chart-card .card-header,
-.recent-card .card-header {
-    background: #0f172a !important;
-    border-bottom: 1px solid #334155 !important;
-    padding: 17px 20px;
-    font-size: 16px;
-}
-
-.chart-card .card-body,
-.recent-card .card-body {
-    background: #111827;
-}
-
-.table {
-    color: #e2e8f0 !important;
-    margin-bottom: 0;
-}
-
-.table thead th {
-    background: #0f172a !important;
-    color: #94a3b8 !important;
-    border-bottom: 1px solid #334155 !important;
-    padding: 14px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.table tbody td {
-    background: #111827 !important;
-    color: #e2e8f0 !important;
-    border-bottom: 1px solid #1e293b !important;
-    padding: 13px;
-    vertical-align: middle;
-}
-
-.table tbody tr {
-    transition: 0.2s ease;
-}
-
-.table tbody tr:hover td {
-    background: #172033 !important;
-}
-
-/* =========================
-   STOCK STATUS
-========================= */
-
-.stock-zero,
-.stock-low,
-.stock-high {
-    display: inline-block;
-    min-width: 48px;
-    padding: 5px 10px;
-    border-radius: 8px;
-    text-align: center;
-    font-weight: 700;
-}
-
-.stock-zero {
-    background: #7f1d1d;
-    color: #fecaca;
-}
-
-.stock-low {
-    background: #78350f;
-    color: #fed7aa;
-}
-
-.stock-high {
-    background: #14532d;
-    color: #bbf7d0;
-}
-
-/* =========================
-   PRODUCT IMAGE
-========================= */
-
-.product-img {
-    width: 52px;
-    height: 52px;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 1px solid #334155;
-}
-
-/* =========================
-   ACTION BUTTONS
-========================= */
-
-.action-btn {
-    min-width: 35px;
-    border-radius: 8px !important;
-    margin: 2px;
-}
-
-/* =========================
-   SEARCH
-========================= */
-
-.dashboard-search .form-control {
-    background: #111827 !important;
-    border: 1px solid #334155 !important;
-    color: #fff !important;
-}
-
-.dashboard-search .form-control::placeholder {
-    color: #64748b;
-}
-
-.dashboard-search .form-control:focus {
-    border-color: #22c55e !important;
-    box-shadow: 0 0 0 0.15rem rgba(34,197,94,0.15);
-}
-
-/* =========================
-   CHART
-========================= */
-
-.chart-wrapper {
-    position: relative;
-    height: 320px;
-}
-
-.stock-chart-wrapper {
-    position: relative;
-    height: 320px;
-}
-
-/* =========================
-   BUTTONS
-========================= */
-
-.top-action-btn {
-    border-radius: 10px !important;
-    font-weight: 600;
-    margin-left: 5px;
-}
-
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 992px) {
-
-    .dashboard-title {
-        flex-direction: column;
-        align-items: flex-start !important;
-        gap: 15px;
-    }
-
-    .dashboard-actions {
-        width: 100%;
-    }
-}
-
-@media (max-width: 768px) {
-
-    .dashboard-box {
-        min-height: 130px;
-        padding: 20px;
-    }
-
-    .dashboard-box h2 {
-        font-size: 25px;
-    }
-
-    .dashboard-icon {
-        font-size: 36px;
-    }
-
-    .today-card .card-body {
-        padding: 20px;
-    }
-
-    .dashboard-actions .btn {
-        margin: 3px 0;
-    }
-}
-</style>
-
-<div class="container-fluid">
+<div class="container-fluid dashboard-page">
 
 <!-- =========================
      DASHBOARD TITLE
@@ -351,10 +13,13 @@
 <div class="d-flex justify-content-between align-items-center mb-4 dashboard-title">
 
     <div>
-        <h2>📊 LED Bulb Management Dashboard</h2>
+        <h2>
+            <i class="bi bi-speedometer2 text-success me-2"></i>
+            Business Management Dashboard
+        </h2>
 
-        <p class="text-muted mb-0">
-            Welcome to your LED Factory ERP
+        <p class="mb-0" style="color: #f7f1ef !important;">
+            Welcome to your Business Management System ERP
         </p>
     </div>
 
@@ -362,30 +27,33 @@
 
         <a href="{% url 'add_product' %}"
            class="btn btn-success top-action-btn">
-            ➕ Add Product
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Product
         </a>
 
         <a href="{% url 'orders:add_order' %}"
            class="btn btn-warning top-action-btn">
-            🛒 New Sale
+            <i class="bi bi-cart-plus me-1"></i>
+            New Sale
         </a>
 
         <a href="{% url 'add_purchase' %}"
            class="btn btn-info top-action-btn">
-            🚚 Add Purchase
+            <i class="bi bi-bag-plus me-1"></i>
+            Add Purchase
         </a>
 
     </div>
 
 </div>
 
-
 <!-- =========================
      TODAY'S BUSINESS
 ========================== -->
 
 <h5 class="mb-3">
-    📅 Today's Business
+    <i class="bi bi-calendar-check text-success me-2"></i>
+    Today's Business
 </h5>
 
 <div class="row g-4 mb-4">
@@ -393,91 +61,73 @@
     <!-- Sold Today -->
 
     <div class="col-lg-4 col-md-6">
-
         <div class="dashboard-box products-box">
 
             <div>
+                <h6>
+                    <i class="bi bi-lightbulb me-1"></i>
+                    Products Sold Today
+                </h6>
 
-                <h6>💡 Bulbs Sold Today</h6>
+                <h2>{{ today_sold }}</h2>
 
-                <h2>
-                    {{ today_sold }}
-                </h2>
-
-                <small>
-                    Pieces Sold
-                </small>
-
+                <small>Units Sold</small>
             </div>
 
             <div class="dashboard-icon">
-                💡
+                <i class="bi bi-lightbulb-fill"></i>
             </div>
 
         </div>
-
     </div>
-
 
     <!-- Sales Today -->
 
     <div class="col-lg-4 col-md-6">
-
         <div class="dashboard-box sales-box">
 
             <div>
+                <h6>
+                    <i class="bi bi-cash-stack me-1"></i>
+                    Sales Today
+                </h6>
 
-                <h6>💰 Sales Today</h6>
+                <h2>Rs. {{ today_sales }}</h2>
 
-                <h2>
-                    Rs. {{ today_sales }}
-                </h2>
-
-                <small>
-                    Today's Revenue
-                </small>
-
+                <small>Today's Revenue</small>
             </div>
 
             <div class="dashboard-icon">
-                💰
+                <i class="bi bi-currency-rupee"></i>
             </div>
 
         </div>
-
     </div>
-
 
     <!-- Orders Today -->
 
     <div class="col-lg-4 col-md-6">
-
         <div class="dashboard-box purchase-box">
 
             <div>
+                <h6>
+                    <i class="bi bi-receipt me-1"></i>
+                    Orders Today
+                </h6>
 
-                <h6>🧾 Orders Today</h6>
+                <h2>{{ today_orders_count }}</h2>
 
-                <h2>
-                    {{ today_orders_count }}
-                </h2>
-
-                <small>
-                    Total Orders
-                </small>
-
+                <small>Total Orders</small>
             </div>
 
             <div class="dashboard-icon">
-                🧾
+                <i class="bi bi-receipt-cutoff"></i>
             </div>
 
         </div>
-
     </div>
 
 </div>
-
 
 <!-- =========================
      TODAY PURCHASE / STOCK
@@ -494,33 +144,26 @@
             <div class="card-body">
 
                 <h5>
-                    🚚 Today's Purchases
+                    <i class="bi bi-bag-check text-success me-2"></i>
+                    Today's Purchases
                 </h5>
 
                 <div class="row mt-3">
 
                     <div class="col-6">
-
-                        <small class="text-muted">
-                            Bulbs Purchased
+                        <small style="color: #ffffff; font-weight: 600;">
+                            Products Purchased
                         </small>
 
-                        <h3>
-                            {{ today_purchased }}
-                        </h3>
-
+                        <h3>{{ today_purchased }}</h3>
                     </div>
 
                     <div class="col-6">
-
-                        <small class="text-muted">
+                        <small style="color: #ffffff; font-weight: 600;">
                             Purchase Amount
                         </small>
 
-                        <h3>
-                            Rs. {{ today_purchase_amount }}
-                        </h3>
-
+                        <h3>Rs. {{ today_purchase_amount }}</h3>
                     </div>
 
                 </div>
@@ -531,7 +174,6 @@
 
     </div>
 
-
     <!-- Current Stock -->
 
     <div class="col-md-6">
@@ -541,14 +183,13 @@
             <div class="card-body">
 
                 <h5>
-                    📦 Current Stock
+                    <i class="bi bi-boxes text-info me-2"></i>
+                    Current Stock
                 </h5>
 
                 <div class="d-flex justify-content-between align-items-center mt-3">
 
-                    <h2>
-                        {{ total_stock }}
-                    </h2>
+                    <h2>{{ total_stock }}</h2>
 
                     <span class="badge bg-success fs-6">
                         Available
@@ -564,7 +205,6 @@
 
 </div>
 
-
 <!-- =========================
      LOW STOCK
 ========================== -->
@@ -574,7 +214,8 @@
 <div class="alert low-stock-alert shadow-sm mb-4">
 
     <h5>
-        ⚠️ Low Stock Alert
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Low Stock Alert
     </h5>
 
     <ul class="mb-0">
@@ -582,13 +223,8 @@
         {% for product in low_stock %}
 
         <li>
-
-            <strong>
-                {{ product.category }} - {{ product.watt }}W
-            </strong>
-
-            — {{ product.stock }} pieces left
-
+            <strong>{{ product.name }}</strong>
+            — {{ product.stock }} units left
         </li>
 
         {% endfor %}
@@ -599,7 +235,6 @@
 
 {% endif %}
 
-
 <!-- =========================
      TODAY PRODUCT SALES
 ========================== -->
@@ -607,7 +242,8 @@
 <div class="card chart-card mb-4">
 
     <div class="card-header">
-        📅 Today's Product Sales
+        <i class="bi bi-calendar2-check text-success me-2"></i>
+        Today's Product Sales
     </div>
 
     <div class="card-body">
@@ -617,14 +253,12 @@
             <table class="table">
 
                 <thead>
-
                     <tr>
                         <th>Product</th>
-                        <th>Watt</th>
+                        <th>Unit</th>
                         <th>Sold Today</th>
                         <th>Sales Today</th>
                     </tr>
-
                 </thead>
 
                 <tbody>
@@ -634,39 +268,27 @@
                     <tr>
 
                         <td>
-                            <strong>
-                                {{ item.product.category }}
-                            </strong>
+                            <strong>{{ item.product.name }}</strong>
                         </td>
 
                         <td>
                             <span class="badge bg-warning text-dark">
-                                {{ item.product.watt }}W
+                                {{ item.product.unit }}
                             </span>
                         </td>
 
                         <td>
-
                             {% if item.sold > 0 %}
-
-                            <span class="badge bg-success">
-                                {{ item.sold }}
-                            </span>
-
+                                <span class="badge bg-success">
+                                    {{ item.sold }}
+                                </span>
                             {% else %}
-
-                            <span class="badge bg-secondary">
-                                0
-                            </span>
-
+                                <span class="badge bg-secondary">0</span>
                             {% endif %}
-
                         </td>
 
                         <td>
-                            <strong>
-                                Rs. {{ item.sales }}
-                            </strong>
+                            <strong>Rs. {{ item.sales }}</strong>
                         </td>
 
                     </tr>
@@ -674,11 +296,10 @@
                     {% empty %}
 
                     <tr>
-
-                        <td colspan="4" class="text-center">
+                        <td colspan="4" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox me-2"></i>
                             No Sales Today
                         </td>
-
                     </tr>
 
                     {% endfor %}
@@ -693,7 +314,6 @@
 
 </div>
 
-
 <!-- =========================
      PRODUCT WISE BUSINESS
 ========================== -->
@@ -701,7 +321,8 @@
 <div class="card chart-card mb-4">
 
     <div class="card-header">
-        💡 Product Wise Business
+        <i class="bi bi-bar-chart-line text-success me-2"></i>
+        Product Wise Business
     </div>
 
     <div class="card-body">
@@ -711,16 +332,14 @@
             <table class="table">
 
                 <thead>
-
                     <tr>
                         <th>Product</th>
-                        <th>Watt</th>
+                        <th>Unit</th>
                         <th>Sold</th>
                         <th>Purchased</th>
                         <th>Sales Amount</th>
                         <th>Current Stock</th>
                     </tr>
-
                 </thead>
 
                 <tbody>
@@ -730,62 +349,48 @@
                     <tr>
 
                         <td>
-                            <strong>
-                                {{ item.product.category }}
-                            </strong>
+                            <strong>{{ item.product.name }}</strong>
                         </td>
 
                         <td>
-
                             <span class="badge bg-warning text-dark">
-                                {{ item.product.watt }}W
+                                {{ item.product.unit }}
                             </span>
-
                         </td>
 
                         <td>
-
                             <span class="badge bg-success">
                                 {{ item.sold }}
                             </span>
-
                         </td>
 
                         <td>
-
                             <span class="badge bg-primary">
                                 {{ item.purchased }}
                             </span>
-
                         </td>
 
                         <td>
-
-                            <strong>
-                                Rs. {{ item.sales }}
-                            </strong>
-
+                            <strong>Rs. {{ item.sales }}</strong>
                         </td>
 
                         <td>
 
                             {% if item.stock <= 0 %}
 
-                            <span class="stock-zero">
-                                Out
-                            </span>
+                                <span class="stock-zero">Out</span>
 
                             {% elif item.stock < 10 %}
 
-                            <span class="stock-low">
-                                {{ item.stock }}
-                            </span>
+                                <span class="stock-low">
+                                    {{ item.stock }}
+                                </span>
 
                             {% else %}
 
-                            <span class="stock-high">
-                                {{ item.stock }}
-                            </span>
+                                <span class="stock-high">
+                                    {{ item.stock }}
+                                </span>
 
                             {% endif %}
 
@@ -796,11 +401,9 @@
                     {% empty %}
 
                     <tr>
-
-                        <td colspan="6" class="text-center">
+                        <td colspan="6" class="text-center py-4 text-muted">
                             No Sales Data Found
                         </td>
-
                     </tr>
 
                     {% endfor %}
@@ -815,26 +418,26 @@
 
 </div>
 
-
 <!-- =========================
      PRODUCT LIST
 ========================== -->
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
 
-    <h3>
-        📦 Product List
+    <h3 class="mb-0">
+        <i class="bi bi-box-seam text-success me-2"></i>
+        Product List
     </h3>
 
     <a href="{% url 'export_products_excel' %}"
        class="btn btn-success">
-        📊 Export Excel
+        <i class="bi bi-file-earmark-excel me-1"></i>
+        Export Excel
     </a>
 
 </div>
 
-
-<!-- Search -->
+<!-- SEARCH -->
 
 <form method="GET" class="mb-3 dashboard-search">
 
@@ -849,15 +452,15 @@
         >
 
         <button class="btn btn-success">
-            🔍 Search
+            <i class="bi bi-search me-1"></i>
+            Search
         </button>
 
     </div>
 
 </form>
 
-
-<!-- Product Table -->
+<!-- PRODUCT TABLE -->
 
 <div class="card chart-card mb-4">
 
@@ -868,18 +471,16 @@
             <table class="table mb-0">
 
                 <thead>
-
                     <tr>
                         <th>Image</th>
                         <th>Product</th>
                         <th>Category</th>
-                        <th>Watt</th>
+                        <th>Unit</th>
                         <th>Purchase Price</th>
                         <th>Sale Price</th>
                         <th>Stock</th>
                         <th>Action</th>
                     </tr>
-
                 </thead>
 
                 <tbody>
@@ -888,127 +489,108 @@
 
                     <tr>
 
-                        <!-- Image -->
+                        <!-- IMAGE -->
 
                         <td>
 
                             {% if product.image %}
 
-                            <img
-                                src="{{ product.image.url }}"
-                                class="product-img"
-                                alt="{{ product.category }} {{ product.watt }}W"
-                            >
+                                <img
+                                    src="{{ product.image.url }}"
+                                    class="product-img"
+                                    alt="{{ product.name }}"
+                                >
 
                             {% else %}
 
-                            <span class="text-muted">
-                                No Image
-                            </span>
+                                <span class="text-muted">
+                                    <i class="bi bi-image me-1"></i>
+                                    No Image
+                                </span>
 
                             {% endif %}
 
                         </td>
 
-
-                        <!-- Product -->
+                        <!-- PRODUCT -->
 
                         <td>
-
-                            <strong>
-                                {{ product.category }} - {{ product.watt }}W
-                            </strong>
-
+                            <strong>{{ product.name }}</strong>
                         </td>
 
+                        <!-- CATEGORY -->
 
-                        <!-- Category -->
+                        <td>{{ product.category }}</td>
 
-                        <td>
-                            {{ product.category }}
-                        </td>
-
-
-                        <!-- Watt -->
+                        <!-- UNIT -->
 
                         <td>
-
                             <span class="badge bg-warning text-dark">
-                                {{ product.watt }}W
+                                {{ product.unit }}
                             </span>
-
                         </td>
 
+                        <!-- PURCHASE PRICE -->
 
-                        <!-- Purchase Price -->
+                        <td>Rs. {{ product.purchase_price }}</td>
+
+                        <!-- SALE PRICE -->
 
                         <td>
-                            Rs. {{ product.purchase_price }}
+                            <strong>Rs. {{ product.sale_price }}</strong>
                         </td>
 
-
-                        <!-- Sale Price -->
-
-                        <td>
-
-                            <strong>
-                                Rs. {{ product.sale_price }}
-                            </strong>
-
-                        </td>
-
-
-                        <!-- Stock -->
+                        <!-- STOCK -->
 
                         <td>
 
                             {% if product.stock <= 0 %}
 
-                            <span class="stock-zero">
-                                Out
-                            </span>
+                                <span class="stock-zero">Out</span>
 
                             {% elif product.stock < 20 %}
 
-                            <span class="stock-low">
-                                {{ product.stock }}
-                            </span>
+                                <span class="stock-low">
+                                    {{ product.stock }}
+                                </span>
 
                             {% else %}
 
-                            <span class="stock-high">
-                                {{ product.stock }}
-                            </span>
+                                <span class="stock-high">
+                                    {{ product.stock }}
+                                </span>
 
                             {% endif %}
 
                         </td>
 
-
-                        <!-- Actions -->
+                        <!-- ACTIONS -->
 
                         <td>
 
                             <a
                                 href="{% url 'product_detail' product.id %}"
                                 class="btn btn-info btn-sm action-btn"
+                                title="View Product"
                             >
-                                👁
+                                <i class="bi bi-eye"></i>
                             </a>
 
                             <a
                                 href="{% url 'edit_product' product.id %}"
                                 class="btn btn-warning btn-sm action-btn"
+                                title="Edit Product"
                             >
-                                ✏
+                                <i class="bi bi-pencil-square"></i>
                             </a>
 
                             <a
                                 href="{% url 'delete_product' product.id %}"
                                 class="btn btn-danger btn-sm action-btn"
+                                title="Delete Product"
                                 onclick="return confirm('Delete this product?')"
                             >
-                                🗑
+                                <i class="bi bi-trash"></i>
                             </a>
 
                         </td>
@@ -1018,11 +600,10 @@
                     {% empty %}
 
                     <tr>
-
-                        <td colspan="8" class="text-center">
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox me-2"></i>
                             No Products Found
                         </td>
-
                     </tr>
 
                     {% endfor %}
@@ -1037,22 +618,21 @@
 
 </div>
 
-
 <!-- =========================
      RECENT ORDERS + PURCHASES
 ========================== -->
 
 <div class="row g-4 mb-4">
 
-
-    <!-- Recent Orders -->
+    <!-- RECENT ORDERS -->
 
     <div class="col-lg-6">
 
         <div class="card recent-card h-100">
 
             <div class="card-header">
-                🛒 Recent Orders
+                <i class="bi bi-cart-check text-success me-2"></i>
+                Recent Orders
             </div>
 
             <div class="card-body">
@@ -1062,13 +642,11 @@
                     <table class="table">
 
                         <thead>
-
                             <tr>
                                 <th>Customer</th>
                                 <th>Product</th>
                                 <th>Qty</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
@@ -1088,16 +666,14 @@
                                     {% endif %}
 
                                     <td>
-                                        {{ item.product.category }}
-                                        - {{ item.product.watt }}W
+                                        {{ item.product.name }}
+                                        - {{ item.product.unit }}
                                     </td>
 
                                     <td>
-
                                         <span class="badge bg-success">
                                             {{ item.quantity }}
                                         </span>
-
                                     </td>
 
                                 </tr>
@@ -1107,11 +683,9 @@
                             {% empty %}
 
                             <tr>
-
-                                <td colspan="3" class="text-center">
+                                <td colspan="3" class="text-center py-4 text-muted">
                                     No Orders
                                 </td>
-
                             </tr>
 
                             {% endfor %}
@@ -1128,15 +702,15 @@
 
     </div>
 
-
-    <!-- Recent Purchases -->
+    <!-- RECENT PURCHASES -->
 
     <div class="col-lg-6">
 
         <div class="card recent-card h-100">
 
             <div class="card-header">
-                🚚 Recent Purchases
+                <i class="bi bi-bag-check text-success me-2"></i>
+                Recent Purchases
             </div>
 
             <div class="card-body">
@@ -1146,13 +720,11 @@
                     <table class="table">
 
                         <thead>
-
                             <tr>
                                 <th>Supplier</th>
                                 <th>Product</th>
                                 <th>Qty</th>
                             </tr>
-
                         </thead>
 
                         <tbody>
@@ -1166,16 +738,18 @@
                                 </td>
 
                                 <td>
-                                    {{ purchase.product.category }}
-                                    - {{ purchase.product.watt }}W
+                                    {% if purchase.product %}
+                                        {{ purchase.product.name }}
+                                        - {{ purchase.product.unit }}
+                                    {% else %}
+                                        {{ purchase.product_name|default:"—" }}
+                                    {% endif %}
                                 </td>
 
                                 <td>
-
                                     <span class="badge bg-primary">
                                         {{ purchase.quantity }}
                                     </span>
-
                                 </td>
 
                             </tr>
@@ -1183,11 +757,9 @@
                             {% empty %}
 
                             <tr>
-
-                                <td colspan="3" class="text-center">
+                                <td colspan="3" class="text-center py-4 text-muted">
                                     No Purchases
                                 </td>
-
                             </tr>
 
                             {% endfor %}
@@ -1206,30 +778,27 @@
 
 </div>
 
-
 <!-- =========================
      CHARTS
 ========================== -->
 
 <div class="row g-4 mb-5">
 
-
-    <!-- Monthly Sales -->
+    <!-- MONTHLY SALES -->
 
     <div class="col-lg-8">
 
         <div class="card chart-card">
 
             <div class="card-header">
-                📈 Monthly Sales Report
+                <i class="bi bi-graph-up-arrow text-success me-2"></i>
+                Monthly Sales Report
             </div>
 
             <div class="card-body">
 
                 <div class="chart-wrapper">
-
                     <canvas id="monthlySalesChart"></canvas>
-
                 </div>
 
             </div>
@@ -1238,23 +807,21 @@
 
     </div>
 
-
-    <!-- Stock Chart -->
+    <!-- STOCK CHART -->
 
     <div class="col-lg-4">
 
         <div class="card chart-card">
 
             <div class="card-header">
-                📦 Stock Status
+                <i class="bi bi-pie-chart text-success me-2"></i>
+                Stock Status
             </div>
 
             <div class="card-body">
 
                 <div class="stock-chart-wrapper">
-
                     <canvas id="stockChart"></canvas>
-
                 </div>
 
             </div>
@@ -1264,7 +831,6 @@
     </div>
 
 </div>
-```
 
 </div>
 
@@ -1277,9 +843,9 @@
 {{ total_stock|json_script:"total-stock" }}
 {{ total_sold|json_script:"total-sold" }}
 
-<!-- =========================
-     CHART.JS
-========================== -->
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 
@@ -1294,73 +860,46 @@ document.addEventListener("DOMContentLoaded", function () {
     let totalStock = 0;
     let totalSold = 0;
 
-
     try {
-
         chartLabels = JSON.parse(
             document.getElementById("chart-labels").textContent
         );
-
     } catch (error) {
-
         console.error("Chart labels error:", error);
-
     }
 
-
     try {
-
         chartData = JSON.parse(
             document.getElementById("chart-data").textContent
         );
-
     } catch (error) {
-
         console.error("Chart data error:", error);
-
     }
 
-
     try {
-
         totalStock = JSON.parse(
             document.getElementById("total-stock").textContent
         );
-
     } catch (error) {
-
         console.error("Total stock error:", error);
-
     }
 
-
     try {
-
         totalSold = JSON.parse(
             document.getElementById("total-sold").textContent
         );
-
     } catch (error) {
-
         console.error("Total sold error:", error);
-
     }
-
 
     /* =========================
        CHECK CHART.JS
     ========================== */
 
     if (typeof Chart === "undefined") {
-
-        console.error(
-            "Chart.js is not loaded. Add Chart.js in base.html."
-        );
-
+        console.error("Chart.js is not loaded.");
         return;
-
     }
-
 
     /* =========================
        MONTHLY SALES CHART
@@ -1368,7 +907,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const monthlySalesCanvas =
         document.getElementById("monthlySalesChart");
-
 
     if (monthlySalesCanvas) {
 
@@ -1380,38 +918,52 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 labels: chartLabels,
 
-                datasets: [
-
-                    {
-
-                        label: "Monthly Sales (Rs.)",
-
-                        data: chartData,
-
-                        borderWidth: 3,
-
-                        tension: 0.4,
-
-                        fill: false
-
-                    }
-
-                ]
+                datasets: [{
+                    label: "Monthly Sales (Rs.)",
+                    data: chartData,
+                    borderColor: "#22c55e",
+                    backgroundColor: "rgba(34, 197, 94, 0.12)",
+                    borderWidth: 3,
+                    pointBackgroundColor: "#22c55e",
+                    pointRadius: 4,
+                    tension: 0.4,
+                    fill: true
+                }]
 
             },
 
             options: {
 
                 responsive: true,
-
                 maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#cbd5e1"
+                        }
+                    }
+                },
 
                 scales: {
 
+                    x: {
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+                        grid: {
+                            color: "rgba(148, 163, 184, 0.10)"
+                        }
+                    },
+
                     y: {
-
-                        beginAtZero: true
-
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+                        grid: {
+                            color: "rgba(148, 163, 184, 0.10)"
+                        }
                     }
 
                 }
@@ -1422,14 +974,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================
        STOCK CHART
     ========================== */
 
     const stockCanvas =
         document.getElementById("stockChart");
-
 
     if (stockCanvas) {
 
@@ -1444,35 +994,39 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Sold"
                 ],
 
-                datasets: [
+                datasets: [{
 
-                    {
+                    data: [
+                        Number(totalStock) || 0,
+                        Number(totalSold) || 0
+                    ],
 
-                        data: [
+                    backgroundColor: [
+                        "#22c55e",
+                        "#3b82f6"
+                    ],
 
-                            Number(totalStock) || 0,
-                            Number(totalSold) || 0
+                    borderColor: "#111827",
+                    borderWidth: 3,
+                    hoverOffset: 8
 
-                        ]
-
-                    }
-
-                ]
+                }]
 
             },
 
             options: {
 
                 responsive: true,
-
                 maintainAspectRatio: false,
 
                 plugins: {
 
                     legend: {
-
-                        position: "bottom"
-
+                        position: "bottom",
+                        labels: {
+                            color: "#cbd5e1",
+                            padding: 18
+                        }
                     }
 
                 }

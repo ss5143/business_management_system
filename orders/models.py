@@ -123,5 +123,5 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return (
-            f"{self.product.category} - {self.product.watt}W × {self.quantity}"
+            f"{self.product.name} × {self.quantity} {self.product.unit}"
         )

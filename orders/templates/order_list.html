@@ -3,41 +3,226 @@
 
 {% block content %}
 
-<div class="container-fluid mt-4">
+<style>
+    .orders-page {
+        padding: 10px 0 30px;
+        color: #e2e8f0;
+    }
+
+    .page-title {
+        color: #f8fafc;
+        font-weight: 700;
+    }
+
+    .page-subtitle {
+        color: #94a3b8;
+    }
+
+    .orders-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .orders-card .card-header {
+        background: #111827;
+        color: #f8fafc;
+        padding: 17px 20px;
+        border-bottom: 1px solid #334155;
+    }
+
+    .orders-card .card-body {
+        background: #1e293b;
+        padding: 20px;
+    }
+
+    .orders-table {
+        margin-bottom: 0;
+        color: #e2e8f0;
+        border-color: #334155;
+    }
+
+    .orders-table thead th {
+        background: linear-gradient(90deg, #166534, #16a34a);
+        color: #ffffff;
+        border: none;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        padding: 14px 12px;
+    }
+
+    .orders-table tbody td {
+        background: #0f172a;
+        color: #cbd5e1;
+        border-color: #334155;
+        text-align: center;
+        vertical-align: middle;
+        padding: 13px 12px;
+    }
+
+    .orders-table tbody tr:hover td {
+        background: #1e293b;
+    }
+
+    .order-id {
+        color: #86efac;
+        font-weight: 700;
+    }
+
+    .customer-name {
+        color: #f8fafc;
+        font-weight: 600;
+    }
+
+    .order-products {
+        min-width: 230px;
+        text-align: left;
+    }
+
+    .product-line {
+        padding: 6px 0;
+        white-space: nowrap;
+        color: #e2e8f0;
+    }
+
+    .product-icon {
+        color: #facc15;
+        margin-right: 5px;
+    }
+
+    .product-name {
+        color: #f8fafc;
+    }
+
+    .unit-label {
+        color: #86efac;
+        font-weight: 600;
+        margin-left: 4px;
+    }
+
+    .price-text {
+        color: #4ade80;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .date-text {
+        color: #cbd5e1;
+        white-space: nowrap;
+    }
+
+    .orders-table .badge {
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .action-buttons {
+        min-width: 220px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-buttons form {
+        margin: 0;
+    }
+
+    .action-buttons .btn,
+    .orders-page .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .orders-page .btn-success {
+        background: #16a34a;
+        border-color: #16a34a;
+    }
+
+    .orders-page .btn-success:hover {
+        background: #15803d;
+        border-color: #15803d;
+    }
+
+    .empty-state {
+        padding: 45px 15px !important;
+    }
+
+    .empty-state i {
+        font-size: 42px;
+        color: #64748b;
+    }
+
+    @media (max-width: 768px) {
+        .orders-page .page-header {
+            align-items: flex-start !important;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .orders-page .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .orders-card .card-body {
+            padding: 12px;
+        }
+
+        .order-products {
+            min-width: 190px;
+        }
+
+        .action-buttons {
+            min-width: 180px;
+        }
+    }
+</style>
+
+<div class="container-fluid mt-4 orders-page">
 
     <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 page-header">
+
         <div>
-            <h2 class="fw-bold text-red">
-                📋 Sales Orders
+            <h2 class="page-title mb-1">
+                <i class="bi bi-receipt-cutoff text-success me-2"></i>
+                Sales Orders
             </h2>
 
-            <p class="text-dark mb-0">
+            <p class="page-subtitle mb-0">
                 Complete Sales History
             </p>
         </div>
 
-        <div>
+        <div class="header-actions">
             <a href="{% url 'orders:add_order' %}" class="btn btn-success">
-                ➕ New Sale
+                <i class="bi bi-plus-circle me-1"></i>
+                New Sale
             </a>
 
             <a href="{% url 'home' %}" class="btn btn-secondary">
-                🏠 Dashboard
+                <i class="bi bi-house-door me-1"></i>
+                Dashboard
             </a>
         </div>
+
     </div>
 
-
     <!-- ORDERS CARD -->
-    <div class="card shadow-sm border-0 orders-card">
+    <div class="card orders-card shadow-lg">
 
-        <div class="card-header bg-dark text-white">
-            <h5 class="mb-0">
-                🧾 All Orders
+        <div class="card-header">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-list-check text-success me-2"></i>
+                All Orders
             </h5>
         </div>
-
 
         <div class="card-body">
 
@@ -45,7 +230,6 @@
 
                 <table class="table table-hover align-middle orders-table">
 
-                    <!-- TABLE HEADER -->
                     <thead>
                         <tr>
                             <th>#</th>
@@ -59,8 +243,6 @@
                         </tr>
                     </thead>
 
-
-                    <!-- TABLE BODY -->
                     <tbody>
 
                     {% for order in orders %}
@@ -69,19 +251,18 @@
 
                             <!-- ORDER ID -->
                             <td>
-                                <strong class="text-white">
+                                <span class="order-id">
                                     #{{ order.id }}
-                                </strong>
+                                </span>
                             </td>
-
 
                             <!-- CUSTOMER -->
                             <td>
                                 <span class="customer-name">
-                                    👤 {{ order.customer_name }}
+                                    <i class="bi bi-person-circle text-secondary me-1"></i>
+                                    {{ order.customer_name }}
                                 </span>
                             </td>
-
 
                             <!-- PRODUCTS -->
                             <td>
@@ -91,19 +272,17 @@
 
                                         <div class="product-line">
 
-                                            <span class="product-icon">💡</span>
+                                            <i class="bi bi-lightbulb-fill product-icon"></i>
 
                                             <strong class="product-name">
-                                                {{ item.product.category }}
+                                                {{ item.product.name }}
                                             </strong>
 
-                                            <span class="watt">
-                                                {{ item.product.watt }}W
+                                            <span class="unit-label">
+                                                {{ item.product.unit }}
                                             </span>
 
-                                            <span class="multiply">
-                                                ×
-                                            </span>
+                                            <span class="text-secondary mx-1">×</span>
 
                                             <span class="badge bg-primary">
                                                 {{ item.quantity }}
@@ -113,7 +292,8 @@
 
                                     {% empty %}
 
-                                        <span class="text-muted">
+                                        <span class="text-secondary">
+                                            <i class="bi bi-box me-1"></i>
                                             No products
                                         </span>
 
@@ -122,14 +302,12 @@
                                 </div>
                             </td>
 
-
                             <!-- TOTAL QUANTITY -->
                             <td>
                                 <span class="badge bg-primary">
                                     {{ order.total_quantity }}
                                 </span>
                             </td>
-
 
                             <!-- TOTAL PRICE -->
                             <td>
@@ -138,15 +316,13 @@
                                 </strong>
                             </td>
 
-
-                
                             <!-- DATE -->
                             <td>
                                 <span class="date-text">
+                                    <i class="bi bi-calendar3 me-1"></i>
                                     {{ order.created_at|date:"d M Y h:i A" }}
                                 </span>
                             </td>
-
 
                             <!-- STATUS -->
                             <td>
@@ -154,7 +330,8 @@
                                 {% if order.status == "Pending" %}
 
                                     <span class="badge bg-warning text-dark">
-                                        ⏳ Pending
+                                        <i class="bi bi-clock me-1"></i>
+                                        Pending
                                     </span>
 
                                     <br>
@@ -164,30 +341,30 @@
                                         class="btn btn-success btn-sm mt-2"
                                         onclick="return confirm('Mark this order as Paid?')"
                                     >
-                                        ✅ Paid
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Paid
                                     </a>
-
 
                                 {% elif order.status == "Paid" %}
 
                                     <span class="badge bg-success">
-                                        ✅ Paid
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Paid
                                     </span>
-
 
                                 {% elif order.status == "Delivered" %}
 
-                                    <span class="badge bg-info">
-                                        🚚 Delivered
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-truck me-1"></i>
+                                        Delivered
                                     </span>
-
 
                                 {% elif order.status == "Cancelled" %}
 
                                     <span class="badge bg-danger">
-                                        ❌ Cancelled
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Cancelled
                                     </span>
-
 
                                 {% else %}
 
@@ -199,7 +376,6 @@
 
                             </td>
 
-
                             <!-- ACTIONS -->
                             <td>
 
@@ -210,18 +386,15 @@
                                         href="{% url 'orders:edit_order' order.id %}"
                                         class="btn btn-primary btn-sm"
                                     >
-                                        ✏️ Edit
+                                        <i class="bi bi-pencil-square me-1"></i>
+                                        Edit
                                     </a>
-
 
                                     <!-- DELETE -->
                                     <form
                                         method="POST"
                                         action="{% url 'orders:delete_order' order.id %}"
-                                        style="display:inline;"
-                                        onsubmit="return confirm(
-                                            'Are you sure you want to delete Order #{{ order.id }}? Stock will be restored.'
-                                        );"
+                                        onsubmit="return confirm('Are you sure you want to delete Order #{{ order.id }}? Stock will be restored.');"
                                     >
 
                                         {% csrf_token %}
@@ -230,18 +403,19 @@
                                             type="submit"
                                             class="btn btn-danger btn-sm"
                                         >
-                                            🗑️ Delete
+                                            <i class="bi bi-trash me-1"></i>
+                                            Delete
                                         </button>
 
                                     </form>
-
 
                                     <!-- INVOICE -->
                                     <a
                                         href="{% url 'orders:invoice' order.id %}"
                                         class="btn btn-info btn-sm"
                                     >
-                                        🧾 Invoice
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                                        Invoice
                                     </a>
 
                                 </div>
@@ -250,19 +424,19 @@
 
                         </tr>
 
-
                     {% empty %}
 
                         <!-- NO ORDERS -->
                         <tr>
+                            <td colspan="8" class="empty-state text-center">
 
-                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-receipt mb-3 d-block"></i>
 
                                 <h4 class="text-white">
-                                    📭 No Orders Found
+                                    No Orders Found
                                 </h4>
 
-                                <p class="text-light">
+                                <p class="text-secondary">
                                     There are no sales orders yet.
                                 </p>
 
@@ -270,11 +444,11 @@
                                     href="{% url 'orders:add_order' %}"
                                     class="btn btn-success"
                                 >
-                                    ➕ Create New Sale
+                                    <i class="bi bi-plus-circle me-1"></i>
+                                    Create New Sale
                                 </a>
 
                             </td>
-
                         </tr>
 
                     {% endfor %}
@@ -290,172 +464,5 @@
     </div>
 
 </div>
-
-
-<!-- STYLE -->
-<style>
-
-.orders-card {
-    background: #1e293b !important;
-    color: #999090 !important;
-    border-radius: 18px;
-    overflow: hidden;
-}
-
-.orders-card .card-header {
-    background: #111827 !important;
-    color: #ffffff !important;
-    padding: 16px 20px;
-}
-
-.orders-card .card-body {
-    background: #1e293b !important;
-}
-
-
-/* TABLE */
-
-.orders-table {
-    background: #1e293b !important;
-    color: #ffffff !important;
-    margin-bottom: 0;
-}
-
-.orders-table thead {
-    background: linear-gradient(90deg, #16a34a, #22c55e);
-}
-
-.orders-table thead th {
-    color: #e40505 !important;
-    border: none !important;
-    text-align: center;
-    vertical-align: middle;
-    white-space: nowrap;
-}
-
-.orders-table tbody td {
-    background: #0f172a !important;
-    color: #7b6f8f !important;
-    border-color: #334155 !important;
-    text-align: center;
-    vertical-align: middle;
-}
-
-.orders-table tbody tr:hover td {
-    background: #1e293b !important;
-}
-
-
-/* CUSTOMER */
-
-.customer-name {
-    color: #ffffff !important;
-    font-weight: 500;
-}
-
-
-/* PRODUCTS */
-
-.order-products {
-    min-width: 250px;
-    text-align: left;
-}
-
-.product-line {
-    padding: 6px 0;
-    white-space: nowrap;
-    color: #ffffff !important;
-}
-
-.product-icon {
-    margin-right: 5px;
-}
-
-.product-name {
-    color: #ffffff !important;
-}
-
-.watt {
-    color: #22c55e !important;
-    font-weight: 700;
-    margin-left: 4px;
-}
-
-.multiply {
-    color: #cbd5e1 !important;
-    margin: 0 5px;
-}
-
-
-/* PRICE */
-
-.price-text {
-    color: #22c55e !important;
-}
-
-
-/* DATE */
-
-.date-text {
-    color: #e5e7eb !important;
-    white-space: nowrap;
-}
-
-
-/* BADGES */
-
-.badge {
-    padding: 6px 9px;
-    border-radius: 7px;
-}
-
-
-/* BUTTONS */
-
-.btn-sm {
-    margin: 2px;
-    border-radius: 7px;
-}
-
-
-/* ACTIONS */
-
-.action-buttons {
-    min-width: 230px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-    justify-content: center;
-}
-
-.action-buttons form {
-    margin: 0;
-}
-
-
-/* ALIGNMENT */
-
-.orders-table td,
-.orders-table th {
-    vertical-align: middle;
-}
-
-
-/* MOBILE */
-
-@media (max-width: 768px) {
-
-    .order-products {
-        min-width: 200px;
-    }
-
-    .action-buttons {
-        min-width: 180px;
-    }
-
-}
-
-</style>
 
 {% endblock %}

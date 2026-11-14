@@ -1,0 +1,36 @@
+BUSINESS MANAGEMENT SYSTEM UPDATE
+=================================
+
+What changed
+------------
+- Product records now have generic Name, SKU, Category and Unit fields.
+- Product, order, purchase, dashboard, report and invoice screens use generic product names and units.
+- LED/Watt-specific labels were removed from user-facing screens.
+- Company details are used on PDF invoices when configured.
+- Generic BMS logo, favicon and PWA icons replace the LED logo artwork.
+- Product and purchase legacy database columns are retained temporarily for compatibility.
+
+IMPORTANT DATA-SAFETY NOTES
+---------------------------
+- The included db.sqlite3 is the original database from the uploaded project; it was not edited.
+- Before running migrations, make a separate backup copy of db.sqlite3.
+- The new products migration (0010_product_generic_fields) adds name, SKU and unit fields.
+- Existing product names are populated from the old category and watt values so old product information is not lost.
+- The purchases migration (0004_generic_legacy_defaults) only changes defaults for hidden legacy fields; it does not delete purchase records.
+- Do not delete db.sqlite3 or the migrations folder.
+
+FIRST RUN
+---------
+From the project root, activate your existing virtual environment, then run:
+
+    python manage.py migrate
+    python manage.py check
+    python manage.py collectstatic
+
+The desktop launcher also runs migrations during startup. Keep a database backup before first launch.
+
+VALIDATION
+----------
+- Python source files passed Python syntax compilation.
+- The product migration logic was simulated against a copy of the uploaded SQLite database.
+- Django's full system check was not run in this packaging environment because Django is not installed here.

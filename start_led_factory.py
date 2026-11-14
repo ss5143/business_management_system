@@ -27,7 +27,7 @@ django.setup()
 from django.conf import settings
 
 print("====================================")
-print("LED Factory Starting...")
+print("Business Management System Starting...")
 print("DATABASE:", settings.DATABASES["default"]["NAME"])
 print("STATIC ROOT:", settings.STATIC_ROOT)
 print("MEDIA ROOT:", settings.MEDIA_ROOT)
@@ -166,7 +166,7 @@ if __name__ == "__main__":
     except Exception as e:
 
         print("====================================")
-        print("LED Factory startup error:")
+        print("Business Management System startup error:")
         print(e)
         print("====================================")
 

@@ -1,27 +1,213 @@
+
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Add Customer</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Add Customer | Business Management System</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 15px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .customer-wrapper {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .customer-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .customer-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #172554, #1d4ed8);
+            border-bottom: 3px solid #22c55e;
+        }
+
+        .customer-header h2 {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .customer-header p {
+            margin: 6px 0 0;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .customer-body {
+            padding: 30px;
+        }
+
+        .customer-body label {
+            color: #cbd5e1;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .customer-body input,
+        .customer-body select,
+        .customer-body textarea {
+            width: 100%;
+            padding: 11px 13px;
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .customer-body input:focus,
+        .customer-body select:focus,
+        .customer-body textarea:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+        }
+
+        .customer-body p {
+            margin-bottom: 20px;
+        }
+
+        .customer-body .helptext {
+            display: block;
+            margin-top: 5px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .customer-body .errorlist {
+            color: #f87171;
+            font-size: 13px;
+            padding-left: 20px;
+        }
+
+        .btn-save {
+            background: #16a34a;
+            border: none;
+            color: #fff;
+            padding: 11px 22px;
+            border-radius: 9px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-save:hover {
+            background: #15803d;
+            color: #fff;
+        }
+
+        .btn-list {
+            background: #334155;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 11px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-list:hover {
+            background: #475569;
+            color: #fff;
+        }
+
+        @media (max-width: 576px) {
+            .customer-header,
+            .customer-body {
+                padding: 22px;
+            }
+
+            .customer-header h2 {
+                font-size: 20px;
+            }
+
+            .action-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .action-buttons a,
+            .action-buttons button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+
 </head>
+
 <body>
 
-<div class="container mt-5">
+<div class="customer-wrapper">
 
-    <h2>Add Customer</h2>
+    <div class="customer-card">
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
+        <div class="customer-header">
 
-        <button type="submit" class="btn btn-success">
-            Save Customer
-        </button>
-    </form>
+            <h2>
+                <i class="bi bi-person-plus-fill me-2"></i>
+                Add New Customer
+            </h2>
 
-    <a href="{% url 'customer_list' %}" class="btn btn-primary mt-3">
-        Customer List
-    </a>
+            <p>
+                Enter customer details to add a new customer.
+            </p>
+
+        </div>
+
+        <div class="customer-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="action-buttons d-flex flex-wrap gap-3 mt-4">
+
+                    <button type="submit" class="btn btn-save">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Customer
+                    </button>
+
+                    <a href="{% url 'customer_list' %}" class="btn-list">
+                        <i class="bi bi-people me-2"></i>
+                        Customer List
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
 
 </div>
 

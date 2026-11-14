@@ -1,6 +1,6 @@
-
+﻿
 """
-Django settings for LED Factory
+Django settings for Business Management System
 """
 
 from pathlib import Path
@@ -29,7 +29,7 @@ if getattr(sys, "frozen", False):
             "PROGRAMDATA",
             r"C:\ProgramData"
         )
-    ) / "LED Factory"
+    ) / "Business Management System"
 
 else:
     BUNDLE_DIR = BASE_DIR
@@ -328,3 +328,4 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
 LOGIN_REDIRECT_URL = "/"
+

@@ -33,18 +33,20 @@ def add_order(request):
     - quantity
     - sale price
 
-    Example:
-        DC Light 12W  -> Qty 10 -> Sale Price 150
-        LED Bulb 12W  -> Qty 5  -> Sale Price 100
+    Each product uses its own quantity and sale price.
     """
 
-    products = Product.objects.select_for_update().filter(
-        user=request.user
-    ).order_by("category", "watt")
+    products = list(
+        Product.objects.select_for_update().filter(
+            user=request.user
+        ).order_by("name")
+    )
 
-    customers = Customer.objects.filter(
-        user=request.user
-    ).order_by("name")
+    customers = list(
+        Customer.objects.filter(
+            user=request.user
+        ).order_by("name")
+    )
 
     if request.method == "POST":
 
@@ -56,7 +58,7 @@ def add_order(request):
         customer = None
 
         if customer_id:
-            customer = customers.filter(id=customer_id).first()
+            customer = next((item for item in customers if str(item.id) == customer_id), None)
 
             if customer is None:
                 messages.error(
@@ -139,13 +141,12 @@ def add_order(request):
 
             if quantity > product.stock:
 
-                order.delete()
+                transaction.set_rollback(True)
 
                 messages.error(
                     request,
-                    f"{product.category} - "
-                    f"{product.watt}W: "
-                    f"Only {product.stock} pcs available "
+                    f"{product.name}: "
+                    f"Only {product.stock} {product.unit} available "
                     f"in stock."
                 )
 
@@ -178,12 +179,11 @@ def add_order(request):
 
             if sale_price < 0:
 
-                order.delete()
+                transaction.set_rollback(True)
 
                 messages.error(
                     request,
-                    f"{product.category} - "
-                    f"{product.watt}W: "
+                    f"{product.name}: "
                     f"Sale price cannot be negative."
                 )
 
@@ -261,8 +261,6 @@ def add_order(request):
             # -------------------------------------------------
 
             grand_total += item_total
-            grand_profit = Decimal("0.00")
-            grand_profit += item_profit
 
             selected_products += 1
 
@@ -273,7 +271,7 @@ def add_order(request):
 
         if selected_products == 0:
 
-            order.delete()
+            transaction.set_rollback(True)
 
             messages.error(
                 request,
@@ -433,7 +431,7 @@ def edit_order(request, id):
         )
 
         product_name = (
-            f"{product.category} - {product.watt}W"
+            product.name
         )
 
         item.delete()
@@ -504,9 +502,8 @@ def edit_order(request, id):
         if quantity > product.stock:
             messages.error(
                 request,
-                f"{product.category} - "
-                f"{product.watt}W: Only "
-                f"{product.stock} pcs available."
+                f"{product.name}: Only "
+                f"{product.stock} {product.unit} available."
             )
             return redirect(
                 "orders:edit_order",
@@ -600,17 +597,13 @@ def edit_order(request, id):
         # Reduce stock and save.
         product.stock -= quantity
         product.save(update_fields=["stock"])
-        product.save(
-            update_fields=["stock"]
-        )
 
         # Recalculate order total.
         recalculate_order(order)
 
         messages.success(
             request,
-            f"{product.category} - "
-            f"{product.watt}W added to "
+            f"{product.name} added to "
             f"Order #{order.id}."
         )
 
@@ -660,7 +653,7 @@ def edit_order(request, id):
                 new_quantity = int(quantity_text)
             except (ValueError, TypeError):
                 errors.append(
-                    f"{product.category} - {product.watt}W: "
+                    f"{product.name}: "
                     f"Invalid quantity."
                 )
                 continue
@@ -671,21 +664,21 @@ def edit_order(request, id):
                 )
             except (InvalidOperation, ValueError, TypeError):
                 errors.append(
-                    f"{product.category} - {product.watt}W: "
+                    f"{product.name}: "
                     f"Invalid sale price."
                 )
                 continue
 
             if new_quantity < 0:
                 errors.append(
-                    f"{product.category} - {product.watt}W: "
+                    f"{product.name}: "
                     f"Quantity cannot be negative."
                 )
                 continue
 
             if new_sale_price < 0:
                 errors.append(
-                    f"{product.category} - {product.watt}W: "
+                    f"{product.name}: "
                     f"Sale price cannot be negative."
                 )
                 continue
@@ -694,8 +687,8 @@ def edit_order(request, id):
 
             if difference > 0 and difference > product.stock:
                 errors.append(
-                    f"{product.category} - {product.watt}W: "
-                    f"Only {product.stock} pcs available "
+                    f"{product.name}: "
+                    f"Only {product.stock} {product.unit} available "
                     f"for additional quantity."
                 )
                 continue
@@ -779,10 +772,7 @@ def edit_order(request, id):
     available_products = (
         Product.objects
         .filter(user=request.user)
-        .order_by(
-            "category",
-            "watt"
-        )
+        .order_by("name")
     )
 
     return render(
@@ -951,6 +941,7 @@ def invoice_pdf(request, order_id):
     )
 
     width, height = A4
+    company = Company.objects.filter(user=request.user).first()
 
     # =====================================================
     # HEADER
@@ -968,7 +959,7 @@ def invoice_pdf(request, order_id):
     pdf.drawString(
         50,
         height - 60,
-        "LED FACTORY"
+        (company.name if company else "BUSINESS MANAGEMENT SYSTEM")[:32]
     )
 
     pdf.setFillColor(colors.black)
@@ -981,19 +972,19 @@ def invoice_pdf(request, order_id):
     pdf.drawString(
         50,
         height - 80,
-        "Premium LED Lighting Solutions"
+        "Business Management System"
     )
 
     pdf.drawString(
         50,
         height - 95,
-        "Main Market, Pakistan"
+        (company.address.replace("\n", ", ") if company and company.address else "")[:80]
     )
 
     pdf.drawString(
         50,
         height - 110,
-        "Phone: +92 3465811678"
+        (f"Phone: {company.phone}" if company and company.phone else "")
     )
 
     # =====================================================
@@ -1117,7 +1108,7 @@ def invoice_pdf(request, order_id):
 
     pdf.drawString(55, y, "#")
     pdf.drawString(80, y, "PRODUCT")
-    pdf.drawString(280, y, "WATT")
+    pdf.drawString(280, y, "CATEGORY")
     pdf.drawString(345, y, "QTY")
     pdf.drawString(395, y, "UNIT PRICE")
     pdf.drawString(500, y, "TOTAL")
@@ -1148,10 +1139,7 @@ def invoice_pdf(request, order_id):
 
         product = item.product
 
-        product_name = (
-            f"{product.category} - "
-            f"{product.watt}W"
-        )
+        product_name = product.name
 
         quantity = item.quantity
 
@@ -1180,13 +1168,13 @@ def invoice_pdf(request, order_id):
         pdf.drawString(
             280,
             y,
-            str(product.watt)
+            str(product.category)
         )
 
         pdf.drawString(
             345,
             y,
-            str(quantity)
+            f"{quantity} {product.unit}"
         )
 
         pdf.drawString(
@@ -1285,7 +1273,7 @@ def invoice_pdf(request, order_id):
     pdf.drawString(
         50,
         48,
-        "Thank you for choosing LED Factory."
+        "Thank you for choosing our business."
     )
 
     pdf.drawString(
