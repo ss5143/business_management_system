@@ -11,10 +11,12 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
 
+from django.db.models import Sum
+from django.views.decorators.http import require_POST
 from products.models import Product
 from customers.models import Customer
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, Payment
 from .forms import OrderForm
 
 
@@ -1348,3 +1350,75 @@ def delete_order(request, id):
     return redirect(
         "orders:orders"
     )
+
+
+@login_required(login_url="login")
+def payment_detail(request, id):
+    order = get_object_or_404(
+        Order,
+        id=id,
+        user=request.user
+    )
+
+    payments = Payment.objects.filter(
+        order=order,
+        user=request.user
+    )
+
+    received_amount = payments.aggregate(
+        total=Sum("amount")
+    )["total"] or Decimal("0.00")
+
+    remaining_balance = order.total_price - received_amount
+
+    return render(request, "payment_detail.html", {
+        "order": order,
+        "payments": payments,
+        "received_amount": received_amount,
+        "remaining_balance": remaining_balance,
+    })
+
+
+@login_required(login_url="login")
+@require_POST
+@transaction.atomic
+def add_payment(request, id):
+    order = get_object_or_404(
+        Order.objects.select_for_update(),
+        id=id,
+        user=request.user
+    )
+
+    try:
+        amount = Decimal(request.POST.get("amount", "0"))
+    except (InvalidOperation, ValueError, TypeError):
+        messages.error(request, "درست رقم درج کریں۔")
+        return redirect("orders:payment_detail", id=id)
+
+    if not amount.is_finite() or amount <= 0:
+        messages.error(request, "رقم صفر سے زیادہ ہونی چاہیے۔")
+        return redirect("orders:payment_detail", id=id)
+
+    if amount != amount.quantize(Decimal("0.01")):
+        messages.error(request, "زیادہ سے زیادہ دو اعشاری ہندسے درج کریں۔")
+        return redirect("orders:payment_detail", id=id)
+
+    received = Payment.objects.filter(
+        order=order,
+        user=request.user
+    ).aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+
+    remaining = order.total_price - received
+
+    if amount > remaining:
+        messages.error(request, "یہ رقم باقی بیلنس سے زیادہ ہے۔")
+        return redirect("orders:payment_detail", id=id)
+
+    Payment.objects.create(
+        order=order,
+        user=request.user,
+        amount=amount
+    )
+
+    messages.success(request, "Payment کامیابی سے محفوظ ہوگئی۔")
+    return redirect("orders:payment_detail", id=id)

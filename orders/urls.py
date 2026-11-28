@@ -50,4 +50,16 @@ urlpatterns = [
         views.invoice_pdf,
         name="invoice_pdf"
     ),
+
+    path(
+        "orders/<int:id>/payments/",
+        views.payment_detail,
+        name="payment_detail"
+    ),
+
+    path(
+        "orders/<int:id>/payments/add/",
+        views.add_payment,
+        name="add_payment"
+    ),
 ]

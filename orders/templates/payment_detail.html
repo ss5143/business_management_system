@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Payment Details</h2>
+            <p class="text-muted mb-0">Order #{{ order.id }} — {{ order.customer_name }}</p>
+        </div>
+        <a href="{% url 'orders:orders' %}" class="btn btn-secondary">
+            Back to Orders
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Total Amount</h6>
+                <h3>Rs. {{ order.total_price|floatformat:2 }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Received Amount</h6>
+                <h3 class="text-success">
+                    Rs. {{ received_amount|floatformat:2 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Remaining Balance</h6>
+                <h3 class="text-danger">
+                    Rs. {{ remaining_balance|floatformat:2 }}
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if remaining_balance > 0 %}
+    <div class="card shadow-sm p-4 mb-4">
+        <h5 class="mb-3">Receive New Payment</h5>
+
+        <form method="POST"
+              action="{% url 'orders:add_payment' order.id %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Received Amount (Rs.)</label>
+                <input
+                    type="number"
+                    name="amount"
+                    class="form-control"
+                    min="0.01"
+                    max="{{ remaining_balance }}"
+                    step="0.01"
+                    placeholder="Enter payment amount"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Save Payment
+            </button>
+        </form>
+    </div>
+    {% else %}
+        <div class="alert alert-success">
+            Full payment received. No remaining balance.
+        </div>
+    {% endif %}
+
+    <div class="card shadow-sm p-4">
+        <h5 class="mb-3">Payment History</h5>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Payment Date</th>
+                        <th>Received Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ payment.paid_at|date:"d M Y, h:i A" }}</td>
+                        <td>Rs. {{ payment.amount|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center">
+                            No payments received yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -329,10 +329,11 @@
 
                                 {% if order.status == "Pending" %}
 
-                                    <span class="badge bg-warning text-dark">
-                                        <i class="bi bi-clock me-1"></i>
-                                        Pending
-                                    </span>
+                                    <a href="{% url 'orders:payment_detail' order.id %}"
+                                       class="badge bg-warning text-dark text-decoration-none">
+                                      <i class="bi bi-clock me-1"></i>
+                                      Pending
+                                    </a>
 
                                     <br>
 

@@ -125,3 +125,34 @@ class OrderItem(models.Model):
         return (
             f"{self.product.name} × {self.quantity} {self.product.unit}"
         )
+
+class Payment(models.Model):
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.PROTECT,
+        related_name="payments"
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="order_payments"
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    paid_at = models.DateTimeField(auto_now_add=True)
+
+    note = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+    class Meta:
+        ordering = ["-paid_at", "-id"]
+
+    def __str__(self):
+        return f"Payment Rs. {self.amount} - Order #{self.order.id}"
