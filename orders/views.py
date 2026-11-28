@@ -862,11 +862,10 @@ def recalculate_order(order):
 # =========================================================
 # MARK PAID
 # =========================================================
-
 @login_required(login_url="login")
+@require_POST
 @transaction.atomic
 def mark_paid(request, id):
-
     order = get_object_or_404(
         Order,
         id=id,
@@ -874,20 +873,14 @@ def mark_paid(request, id):
     )
 
     order.status = "Paid"
-
-    order.save(
-        update_fields=["status"]
-    )
+    order.save(update_fields=["status"])
 
     messages.success(
         request,
         f"Order #{order.id} marked as Paid."
     )
 
-    return redirect(
-        "orders:orders"
-    )
-
+    return redirect("orders:orders")
 
 # =========================================================
 # INVOICE

@@ -337,14 +337,18 @@
 
                                     <br>
 
-                                    <a
-                                        href="{% url 'orders:mark_paid' order.id %}"
-                                        class="btn btn-success btn-sm mt-2"
-                                        onclick="return confirm('Mark this order as Paid?')"
-                                    >
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Paid
-                                    </a>
+                                    <form method="POST" action="{% url 'orders:mark_paid' order.id %}">
+                                       {% csrf_token %}
+
+                                       <button
+                                           type="submit"
+                                           class="btn btn-success btn-sm mt-2"
+                                           onclick="return confirm('Mark this order as Paid?')"
+                                        >
+                                          <i class="bi bi-check-circle me-1"></i>
+                                           Paid
+                                        </button>
+                                    </form>
 
                                 {% elif order.status == "Paid" %}
 
