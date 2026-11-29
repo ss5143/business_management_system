@@ -26,6 +26,9 @@ class Product(models.Model):
     )
 
     stock = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    deletion_reason = models.TextField(blank=True, default="")
+    is_deleted = models.BooleanField(default=False)
     image = models.ImageField(upload_to="products/", blank=True, null=True)
 
     # Temporary legacy field: old records and code compatibility

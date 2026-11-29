@@ -40,7 +40,8 @@ def add_order(request):
 
     products = list(
         Product.objects.select_for_update().filter(
-            user=request.user
+            user=request.user,
+            is_active=True
         ).order_by("name")
     )
 
@@ -348,7 +349,7 @@ def add_order(request):
 def orders(request):
 
     order_list = (
-        Order.objects.filter(user=request.user)
+        Order.objects.filter(user=request.user, is_deleted=False)
         .prefetch_related("items__product")
         .order_by("-id")
     )
@@ -374,7 +375,8 @@ def order_detail(request, id):
             "items__product"
         ),
         id=id,
-        user=request.user
+        user=request.user,
+        is_deleted=False,
     )
 
     return render(
@@ -500,6 +502,16 @@ def edit_order(request, id):
             id=product_id,
             user=request.user
         )
+
+        if not product.is_active:
+            messages.error(
+                request,
+                f"{product.name} is inactive and cannot be added to an order."
+            )
+            return redirect(
+                "orders:edit_order",
+                id=order.id
+            )
 
         if quantity > product.stock:
             messages.error(
@@ -773,7 +785,7 @@ def edit_order(request, id):
 
     available_products = (
         Product.objects
-        .filter(user=request.user)
+        .filter(user=request.user, is_active=True)
         .order_by("name")
     )
 
@@ -1287,62 +1299,47 @@ def invoice_pdf(request, order_id):
 # =========================================================
 
 @login_required(login_url="login")
+@require_POST
 @transaction.atomic
 def delete_order(request, id):
-
     order = get_object_or_404(
         Order.objects.select_for_update(),
         id=id,
-        user=request.user
+        user=request.user,
+        is_deleted=False,
     )
 
-    # Only POST can delete
-    if request.method == "POST":
+    reason = request.POST.get("deletion_reason", "").strip()
 
-        items = (
-            order.items
-            .select_related("product")
-            .all()
-        )
+    if not reason:
+        messages.error(request, "Please provide a reason for deleting this order.")
+        return redirect("orders:orders")
 
-        # =================================================
-        # RETURN STOCK
-        # =================================================
-
-        for item in items:
-
-            product = (
-                Product.objects
-                .select_for_update()
-                .get(
-                    id=item.product.id,
-                    user=request.user,
-                )
-            )
-
-            product.stock += item.quantity
-
-            product.save(
-                update_fields=["stock"]
-            )
-
-        order_number = order.id
-
-        # =================================================
-        # DELETE ORDER
-        # =================================================
-
-        order.delete()
-
-        messages.success(
+    if order.payments.exists():
+        messages.error(
             request,
-            f"Order #{order_number} deleted successfully. "
-            f"Stock has been restored."
+            f"Order #{order.id} cannot be deleted because payment records exist. Preserve the financial history."
         )
+        return redirect("orders:orders")
 
-    return redirect(
-        "orders:orders"
+    for item in order.items.select_related("product").all():
+        product = Product.objects.select_for_update().filter(
+            id=item.product_id,
+            user=request.user,
+        ).first()
+        if product:
+            product.stock += item.quantity
+            product.save(update_fields=["stock"])
+
+    order.deletion_reason = reason
+    order.is_deleted = True
+    order.save(update_fields=["deletion_reason", "is_deleted"])
+
+    messages.success(
+        request,
+        f"Order #{order.id} archived successfully. Stock restored. Reason saved."
     )
+    return redirect("orders:orders")
 
 
 @login_required(login_url="login")

@@ -15,6 +15,8 @@ from django.db.models import (
 )
 from django.db.models.functions import TruncMonth
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.http import HttpResponse
 from django.utils import timezone
 
@@ -44,7 +46,7 @@ def home(request):
     if search:
       product_list = (
          Product.objects
-          .filter(user=request.user)
+          .filter(user=request.user, is_deleted=False)
            .filter(
               models.Q(name__icontains=search)
               | models.Q(category__icontains=search)
@@ -56,7 +58,7 @@ def home(request):
     else:
         product_list = (
             Product.objects
-            .filter(user=request.user)
+            .filter(user=request.user, is_deleted=False)
             .order_by("id")
         )
 
@@ -69,14 +71,14 @@ def home(request):
     # TOTAL PRODUCTS
     # =====================================================
 
-    total_products = Product.objects.filter(user=request.user).count()
+    total_products = Product.objects.filter(user=request.user, is_deleted=False).count()
 
     # =====================================================
     # TOTAL STOCK
     # =====================================================
 
     total_stock = (
-        Product.objects.filter(user=request.user).aggregate(
+        Product.objects.filter(user=request.user, is_deleted=False).aggregate(
             total=Sum("stock")
         )["total"]
         or 0
@@ -556,16 +558,34 @@ def edit_product(request, id):
 # DELETE PRODUCT
 # =========================================================
 @login_required(login_url="login")
+@require_POST
 def delete_product(request, id):
     product = get_object_or_404(
         Product,
         id=id,
         user=request.user,
+        is_deleted=False,
     )
 
-    if request.method == "POST":
-        product.delete()
+    reason = request.POST.get("deletion_reason", "").strip()
 
+    if not reason:
+        messages.error(request, "Please provide a reason for deleting this product.")
+        return redirect("home")
+
+    product.deletion_reason = reason
+    product.is_deleted = True
+    product.is_active = False
+    product.save(update_fields=[
+        "deletion_reason",
+        "is_deleted",
+        "is_active",
+    ])
+
+    messages.success(
+        request,
+        f"Product '{product.name}' archived successfully. Reason saved."
+    )
     return redirect("home")
 
 
@@ -647,3 +667,34 @@ def export_products_excel(request):
 
     return response
 
+
+
+# =========================================================
+# TOGGLE PRODUCT ACTIVE / INACTIVE
+# =========================================================
+
+@login_required(login_url="login")
+@require_POST
+def toggle_product_status(request, id):
+
+    product = get_object_or_404(
+        Product,
+        id=id,
+        user=request.user,
+    )
+
+    product.is_active = not product.is_active
+    product.save(update_fields=["is_active"])
+
+    if product.is_active:
+        messages.success(
+            request,
+            f"Product '{product.name}' activated successfully."
+        )
+    else:
+        messages.success(
+            request,
+            f"Product '{product.name}' deactivated successfully."
+        )
+
+    return redirect("home")

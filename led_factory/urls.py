@@ -5,6 +5,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from .pwa import pwa_manifest, pwa_service_worker
 from accounts import views
+from django.views.static import serve
 
 urlpatterns = [
     path("manifest.json", pwa_manifest, name="pwa_manifest"),
@@ -28,7 +29,14 @@ urlpatterns = [
 
     path("", include("accounts.urls")),
 ]
-
+# Media files
+urlpatterns += [
+    path(
+        "media/<path:path>",
+        serve,
+        {"document_root": settings.MEDIA_ROOT},
+    ),
+]
 if settings.DEBUG:
     urlpatterns += static(
         settings.STATIC_URL,

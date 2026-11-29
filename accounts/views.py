@@ -14,7 +14,7 @@ def login_user(request):
         password = request.POST.get("password", "")
 
         if not username or not password:
-            return render(request, "account/login.html", {
+            return render(request, "login.html", {
                 "error": "Username and Password are required."
             })
 
@@ -34,7 +34,7 @@ def login_user(request):
 
             return redirect("home")
 
-        return render(request, "account/login.html", {
+        return render(request, "login.html", {
             "error": "Invalid Username or Password"
         })
 

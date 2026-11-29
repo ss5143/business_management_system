@@ -49,11 +49,17 @@ DATA_DIR.mkdir(
 # SECURITY
 # =========================================================
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in (
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in (
     "1", "true", "yes"
 )
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+
+if not SECRET_KEY:
+    secret_file = BASE_DIR / "secret.key"
+    if secret_file.is_file():
+        SECRET_KEY = secret_file.read_text().strip()
+
 
 if not SECRET_KEY:
     if DEBUG:
@@ -74,7 +80,7 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
-        "DJANGO_CSRF_TRUSTED_ORIGINS", ""
+        "DJANGO_CSRF_TRUSTED_ORIGINS", "https://u54ffhm8-django-led-factory.apps-2.websson.cloud"
     ).split(",")
     if origin.strip()
 ]
@@ -191,7 +197,7 @@ if DATABASE_URL:
         "default": dj_database_url.parse(
             DATABASE_URL,
             conn_max_age=600,
-            ssl_require=not DEBUG,
+            ssl_require=False,
         )
     }
 else:
@@ -311,6 +317,13 @@ AUTHENTICATION_BACKENDS = [
 
 
 # Google OAuth credentials must be supplied through environment variables.
+_google_env_file = BASE_DIR / ".google_credentials"
+if _google_env_file.is_file():
+    for _line in _google_env_file.read_text().splitlines():
+        _key, _, _value = _line.partition("=")
+        if _key in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+            os.environ.setdefault(_key, _value.strip())
+
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
         "APP": {

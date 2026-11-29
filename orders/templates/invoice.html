@@ -509,11 +509,21 @@
 }
 
 /* PRINT */
+
+/* PRINT */
 @media print {
 
     @page {
-        size: A4;
-        margin: 10mm;
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    html, body {
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
     }
 
     * {
@@ -532,13 +542,11 @@
 
     #invoice-content {
         position: absolute !important;
-        left: 0 !important;
         top: 0 !important;
+        left: 0 !important;
         width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: white !important;
-        color: black !important;
     }
 
     .no-print,
@@ -547,41 +555,90 @@
     }
 
     .invoice-page {
-        width: 100%;
-        max-width: none;
-        margin: 0;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .invoice-card {
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
+        width: 100% !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
     }
 
-    .invoice-header,
-    .invoice-body,
-    .billing-section,
-    .totals-box {
+    .invoice-header {
+        padding: 14px !important;
+        gap: 12px !important;
+        break-inside: avoid;
+    }
+
+    .invoice-logo {
+        width: 58px !important;
+        height: 58px !important;
+    }
+
+    .invoice-body {
+        padding: 12px !important;
+    }
+
+    .billing-section {
+        margin-bottom: 12px !important;
+        padding: 10px !important;
         break-inside: avoid;
     }
 
     .table-responsive {
-        overflow: visible;
+        overflow: visible !important;
     }
 
     .invoice-table {
-        min-width: 0;
+        width: 100% !important;
+        min-width: 0 !important;
     }
 
     .invoice-table th,
     .invoice-table td {
-        padding: 9px 7px;
+        padding: 6px 5px !important;
+        font-size: 10px !important;
+    }
+
+    .category-badge,
+    .qty-badge {
+        padding: 3px 5px !important;
+        font-size: 9px !important;
+    }
+
+    .totals-wrapper {
+        margin-top: 12px !important;
+    }
+
+    .totals-box {
+        padding: 10px !important;
+        break-inside: avoid;
+    }
+
+    .total-row {
+        padding: 5px 3px !important;
+    }
+
+    .grand-total {
+        margin-top: 6px !important;
+        padding: 10px !important;
+    }
+
+    .invoice-footer {
+        margin-top: 14px !important;
+        padding-top: 10px !important;
+        break-inside: avoid;
     }
 
     tr, img {
         break-inside: avoid;
     }
 }
+
 </style>
 
 
@@ -629,7 +686,7 @@
                         >
                     {% else %}
                         <img
-                            src="{% static 'images/logo.png?v=3' %}"
+                            src="{% static 'images/logo.png?v=4' %}"
                             class="invoice-logo"
                             alt="Company Logo"
                         >
@@ -789,7 +846,7 @@
 
                                 <td>
                                     <span class="qty-badge">
-                                        {{ item.quantity }} {{ item.product.unit }}
+                                        {{ item.quantity }}
                                     </span>
                                 </td>
 
