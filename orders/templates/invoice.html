@@ -348,6 +348,8 @@
 .totals-wrapper {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
     margin-top: 26px;
 }
 
@@ -686,7 +688,7 @@
                         >
                     {% else %}
                         <img
-                            src="{% static 'images/logo.png?v=4' %}"
+                            src="{% static 'images/logo.png' %}?v=4"
                             class="invoice-logo"
                             alt="Company Logo"
                         >
@@ -882,23 +884,41 @@
 
                     <div class="totals-box">
 
+                        <h3 style="color:#86efac; margin:0 0 12px;">
+                            Order Summary
+                        </h3>
+
                         <div class="total-row">
                             <span>Subtotal</span>
-                            <strong>
-                                Rs. {{ order.total_price }}
-                            </strong>
+                            <strong>Rs. {{ order.total_price|floatformat:2 }}</strong>
                         </div>
 
                         <div class="total-row">
-                            <span>Discount</span>
+                            <span>Tax (0%)</span>
                             <strong>Rs. 0.00</strong>
                         </div>
 
                         <div class="grand-total">
                             <span>GRAND TOTAL</span>
-                            <span>
-                                Rs. {{ order.total_price }}
-                            </span>
+                            <span>Rs. {{ order.total_price|floatformat:2 }}</span>
+                        </div>
+
+                    </div>
+
+                    <div class="totals-box payment-box">
+
+                        <h3 style="color:#86efac; margin:0 0 12px;">
+                            Payment Summary
+                        </h3>
+
+                        <div class="total-row">
+                            <span>Received Amount</span>
+                            <strong>Rs. {{ received_amount|floatformat:2 }}</strong>
+                        </div>
+
+                        <div class="total-row">
+                            <span>Remaining Balance</span>
+                            <strong>Rs. {{ remaining_balance|floatformat:2 }}</strong>
                         </div>
 
                     </div>

@@ -1,5 +1,6 @@
 ﻿from decimal import Decimal
 from django.db import models
+from django.db.models.deletion import ProtectedError
 
 from django.shortcuts import (
     render,
@@ -33,7 +34,7 @@ from .forms import ProductForm
 # DASHBOARD
 # =========================================================
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def home(request):
 
     # =====================================================
@@ -46,7 +47,7 @@ def home(request):
     if search:
       product_list = (
          Product.objects
-          .filter(user=request.user, is_deleted=False)
+          .filter(user=request.user)
            .filter(
               models.Q(name__icontains=search)
               | models.Q(category__icontains=search)
@@ -58,7 +59,7 @@ def home(request):
     else:
         product_list = (
             Product.objects
-            .filter(user=request.user, is_deleted=False)
+            .filter(user=request.user)
             .order_by("id")
         )
 
@@ -71,14 +72,14 @@ def home(request):
     # TOTAL PRODUCTS
     # =====================================================
 
-    total_products = Product.objects.filter(user=request.user, is_deleted=False).count()
+    total_products = Product.objects.filter(user=request.user).count()
 
     # =====================================================
     # TOTAL STOCK
     # =====================================================
 
     total_stock = (
-        Product.objects.filter(user=request.user, is_deleted=False).aggregate(
+        Product.objects.filter(user=request.user).aggregate(
             total=Sum("stock")
         )["total"]
         or 0
@@ -480,7 +481,7 @@ def home(request):
 # ADD PRODUCT
 # =========================================================
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def add_product(request):
 
     if request.method == "POST":
@@ -515,7 +516,7 @@ def add_product(request):
 # EDIT PRODUCT
 # =========================================================
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def edit_product(request, id):
 
     product = get_object_or_404(
@@ -557,35 +558,30 @@ def edit_product(request, id):
 # =========================================================
 # DELETE PRODUCT
 # =========================================================
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 @require_POST
 def delete_product(request, id):
     product = get_object_or_404(
         Product,
         id=id,
         user=request.user,
-        is_deleted=False,
     )
 
-    reason = request.POST.get("deletion_reason", "").strip()
+    product_name = product.name
 
-    if not reason:
-        messages.error(request, "Please provide a reason for deleting this product.")
-        return redirect("home")
+    try:
+        product.delete()
+    except ProtectedError:
+        messages.error(
+            request,
+            f"Product '{product_name}' cannot be deleted because it is linked to existing orders."
+        )
+    else:
+        messages.success(
+            request,
+            f"Product '{product_name}' deleted successfully."
+        )
 
-    product.deletion_reason = reason
-    product.is_deleted = True
-    product.is_active = False
-    product.save(update_fields=[
-        "deletion_reason",
-        "is_deleted",
-        "is_active",
-    ])
-
-    messages.success(
-        request,
-        f"Product '{product.name}' archived successfully. Reason saved."
-    )
     return redirect("home")
 
 
@@ -593,7 +589,7 @@ def delete_product(request, id):
 # PRODUCT DETAIL
 # =========================================================
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def product_detail(request, id):
 
     product = get_object_or_404(
@@ -615,7 +611,7 @@ def product_detail(request, id):
 # EXPORT PRODUCTS EXCEL
 # =========================================================
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def export_products_excel(request):
 
     wb = Workbook()
@@ -670,31 +666,3 @@ def export_products_excel(request):
 
 
 # =========================================================
-# TOGGLE PRODUCT ACTIVE / INACTIVE
-# =========================================================
-
-@login_required(login_url="login")
-@require_POST
-def toggle_product_status(request, id):
-
-    product = get_object_or_404(
-        Product,
-        id=id,
-        user=request.user,
-    )
-
-    product.is_active = not product.is_active
-    product.save(update_fields=["is_active"])
-
-    if product.is_active:
-        messages.success(
-            request,
-            f"Product '{product.name}' activated successfully."
-        )
-    else:
-        messages.success(
-            request,
-            f"Product '{product.name}' deactivated successfully."
-        )
-
-    return redirect("home")

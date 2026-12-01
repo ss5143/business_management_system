@@ -41,7 +41,6 @@ def add_order(request):
     products = list(
         Product.objects.select_for_update().filter(
             user=request.user,
-            is_active=True
         ).order_by("name")
     )
 
@@ -349,7 +348,7 @@ def add_order(request):
 def orders(request):
 
     order_list = (
-        Order.objects.filter(user=request.user, is_deleted=False)
+        Order.objects.filter(user=request.user)
         .prefetch_related("items__product")
         .order_by("-id")
     )
@@ -376,7 +375,6 @@ def order_detail(request, id):
         ),
         id=id,
         user=request.user,
-        is_deleted=False,
     )
 
     return render(
@@ -503,15 +501,6 @@ def edit_order(request, id):
             user=request.user
         )
 
-        if not product.is_active:
-            messages.error(
-                request,
-                f"{product.name} is inactive and cannot be added to an order."
-            )
-            return redirect(
-                "orders:edit_order",
-                id=order.id
-            )
 
         if quantity > product.stock:
             messages.error(
@@ -785,7 +774,7 @@ def edit_order(request, id):
 
     available_products = (
         Product.objects
-        .filter(user=request.user, is_active=True)
+        .filter(user=request.user)
         .order_by("name")
     )
 
@@ -908,6 +897,10 @@ def invoice(request, id):
         id=id,
         user=request.user
     )
+    payments = Payment.objects.filter(order=order, user=request.user)
+    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    remaining_balance = order.total_price - received_amount
+
     company = Company.objects.filter(user=request.user).first()
     return render(
         request,
@@ -915,6 +908,8 @@ def invoice(request, id):
         {
             "order": order,
             "company": company,
+            "received_amount": received_amount,
+            "remaining_balance": remaining_balance,
         }
     )
 
@@ -948,6 +943,11 @@ def invoice_pdf(request, order_id):
     )
 
     width, height = A4
+
+    payments = Payment.objects.filter(order=order, user=request.user)
+    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    remaining_balance = order.total_price - received_amount
+
     company = Company.objects.filter(user=request.user).first()
 
     # =====================================================
@@ -1251,6 +1251,16 @@ def invoice_pdf(request, order_id):
         f"Rs. {order.total_price:.2f}"
     )
 
+    y -= 22
+    pdf.setFont("Helvetica", 10)
+    pdf.drawString(400, y, "RECEIVED AMOUNT:")
+    pdf.drawRightString(width - 50, y, f"Rs. {received_amount:.2f}")
+
+    y -= 20
+    pdf.setFont("Helvetica-Bold", 10)
+    pdf.drawString(400, y, "REMAINING BALANCE:")
+    pdf.drawRightString(width - 50, y, f"Rs. {remaining_balance:.2f}")
+
     # =====================================================
     # FOOTER
     # =====================================================
@@ -1306,19 +1316,12 @@ def delete_order(request, id):
         Order.objects.select_for_update(),
         id=id,
         user=request.user,
-        is_deleted=False,
     )
-
-    reason = request.POST.get("deletion_reason", "").strip()
-
-    if not reason:
-        messages.error(request, "Please provide a reason for deleting this order.")
-        return redirect("orders:orders")
 
     if order.payments.exists():
         messages.error(
             request,
-            f"Order #{order.id} cannot be deleted because payment records exist. Preserve the financial history."
+            f"Order #{order.id} cannot be deleted because payment records exist. Financial history is protected."
         )
         return redirect("orders:orders")
 
@@ -1327,17 +1330,17 @@ def delete_order(request, id):
             id=item.product_id,
             user=request.user,
         ).first()
+
         if product:
             product.stock += item.quantity
             product.save(update_fields=["stock"])
 
-    order.deletion_reason = reason
-    order.is_deleted = True
-    order.save(update_fields=["deletion_reason", "is_deleted"])
+    order_number = order.id
+    order.delete()
 
     messages.success(
         request,
-        f"Order #{order.id} archived successfully. Stock restored. Reason saved."
+        f"Order #{order_number} deleted successfully. Stock restored."
     )
     return redirect("orders:orders")
 

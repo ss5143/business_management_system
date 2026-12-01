@@ -8,7 +8,7 @@ from orders.models import Order
 from purchases.models import Purchase
 
 
-@login_required(login_url="login")
+@login_required(login_url="account_login")
 def reports(request):
 
     orders = Order.objects.filter(

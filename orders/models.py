@@ -50,8 +50,6 @@ class Order(models.Model):
         auto_now_add=True
     )
 
-    deletion_reason = models.TextField(blank=True, default="")
-    is_deleted = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Order #{self.id} - {self.customer_name}"
