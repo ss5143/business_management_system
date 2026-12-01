@@ -16,6 +16,7 @@ class PublicPagesSitemap(Sitemap):
             "inventory_article",
             "stock_article",
             "inventory_control_article",
+            "warehouse_article",
         ]
 
     def location(self, item):

@@ -47,3 +47,10 @@ def inventory_control_article(request):
         request,
         "articles/inventory-control.html"
     )
+
+
+def warehouse_article(request):
+    return render(
+        request,
+        "articles/warehouse-management.html"
+    )
