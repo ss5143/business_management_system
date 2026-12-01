@@ -15,13 +15,7 @@ def terms_conditions(request):
 
 
 def contact_us(request):
-    company = Company.objects.filter(
-        email__gt=""
-    ).order_by("id").first()
-
-    return render(request, "contact.html", {
-        "company": company,
-    })
+    return render(request, "contact.html")
 
 
 def about_us(request):
