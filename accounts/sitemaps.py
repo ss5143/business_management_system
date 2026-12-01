@@ -14,6 +14,7 @@ class PublicPagesSitemap(Sitemap):
             "privacy_policy",
             "terms_conditions",
             "inventory_article",
+            "stock_article",
         ]
 
     def location(self, item):
