@@ -40,3 +40,10 @@ def stock_article(request):
         request,
         "articles/stock-management.html"
     )
+
+
+def inventory_control_article(request):
+    return render(
+        request,
+        "articles/inventory-control.html"
+    )
