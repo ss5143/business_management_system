@@ -1,13 +1,19 @@
 
 from django.contrib import admin
+from django.views.generic import TemplateView
+from django.contrib.sitemaps.views import sitemap
+from accounts.sitemaps import PublicPagesSitemap
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from .pwa import pwa_manifest, pwa_service_worker
-from accounts import views
+from accounts import views, public_views
 from django.views.static import serve
 
 urlpatterns = [
+    path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain"), name="robots_txt"),
+    path("sitemap.xml", sitemap, {"sitemaps": {"public": PublicPagesSitemap}}, name="django.contrib.sitemaps.views.sitemap"),
+    path("", public_views.public_home, name="public_home"),
     path("manifest.json", pwa_manifest, name="pwa_manifest"),
     path("service-worker.js", pwa_service_worker, name="pwa_service_worker"),
 
@@ -15,11 +21,12 @@ urlpatterns = [
     path("accounts/login/", views.login_user, name="account_login"),
 
     path("accounts/", include("allauth.urls")),
+    path("", include("accounts.public_urls")),
 
     path("admin/", admin.site.urls),
     path("company/", include("company.urls")),
 
-    path("", include("products.urls")),
+    path("dashboard/", include("products.urls")),
     path("", include("orders.urls")),
     path("", include("purchases.urls")),
 

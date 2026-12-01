@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://u54ffhm8-django-led-factory.apps-2.websson.cloud/sitemap.xml

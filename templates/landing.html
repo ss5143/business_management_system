@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="google-site-verification" content="4wgCRA3-YtHickoubWw2J58BjaxaPhES6wo6Ny_hEoU" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Business Management System | Smart Business ERP</title>
+    <meta name="description" content="Manage inventory, sales, purchases, customers, suppliers and business reports in one simple Business Management System.">
+
+    <link rel="canonical" href="https://u54ffhm8-django-led-factory.apps-2.websson.cloud/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Business Management System">
+    <meta property="og:title" content="Business Management System | Smart Business ERP">
+    <meta property="og:description" content="Manage inventory, sales, purchases, customers, suppliers and business reports in one simple Business Management System.">
+    <meta property="og:url" content="https://u54ffhm8-django-led-factory.apps-2.websson.cloud/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Business Management System | Smart Business ERP">
+    <meta name="twitter:description" content="Manage inventory, sales, purchases, customers, suppliers and business reports in one simple Business Management System.">
+
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://u54ffhm8-django-led-factory.apps-2.websson.cloud/#organization",
+          "name": "Business Management System",
+          "url": "https://u54ffhm8-django-led-factory.apps-2.websson.cloud/"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://u54ffhm8-django-led-factory.apps-2.websson.cloud/#website",
+          "url": "https://u54ffhm8-django-led-factory.apps-2.websson.cloud/",
+          "name": "Business Management System",
+          "publisher": {
+            "@id": "https://u54ffhm8-django-led-factory.apps-2.websson.cloud/#organization"
+          }
+        }
+      ]
+    }
+    </script>
+
+    <meta name="robots" content="index, follow">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #08111f;
+            color: #f1f5f9;
+            line-height: 1.6;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        .container {
+            width: min(1120px, 90%);
+            margin: auto;
+        }
+
+        header {
+            border-bottom: 1px solid #1e293b;
+            background: #08111fee;
+        }
+
+        nav {
+            min-height: 76px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .logo span { color: #34d399; }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover { color: #34d399; }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 9px;
+            background: #10b981;
+            color: #04130e;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            background: #34d399;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #e2e8f0;
+            border: 1px solid #475569;
+        }
+
+        .hero {
+            padding: 105px 0 90px;
+            text-align: center;
+            background:
+                radial-gradient(ellipse at 50% 0%, #123b3a 0%, transparent 65%);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 7px 15px;
+            border: 1px solid #166b55;
+            border-radius: 30px;
+            color: #6ee7b7;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            max-width: 850px;
+            margin: auto;
+            font-size: clamp(38px, 6vw, 66px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+        }
+
+        h1 span { color: #34d399; }
+
+        .hero p {
+            max-width: 690px;
+            margin: 24px auto 30px;
+            color: #a8b5c7;
+            font-size: 17px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        section { padding: 78px 0; }
+
+        .section-heading {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 42px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(28px, 4vw, 40px);
+            margin-bottom: 12px;
+        }
+
+        .section-heading p { color: #94a3b8; }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            padding: 27px;
+            background: #101d2d;
+            border: 1px solid #243449;
+            border-radius: 15px;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            background: #123b35;
+            border-radius: 12px;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .feature h3 { margin-bottom: 9px; font-size: 19px; }
+        .feature p { color: #9cabbc; font-size: 14px; }
+
+        .about {
+            background: #0d1928;
+            border-top: 1px solid #1e293b;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .about-content {
+            max-width: 760px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .about-content p {
+            color: #a8b5c7;
+            margin: 15px 0 25px;
+        }
+
+        .cta {
+            text-align: center;
+            padding: 75px 20px;
+            background: linear-gradient(120deg, #103c35, #142b43);
+            border-radius: 20px;
+        }
+
+        .cta h2 { font-size: clamp(27px, 4vw, 38px); }
+        .cta p { color: #c1d0dc; margin: 12px 0 25px; }
+
+        footer {
+            padding: 28px 0;
+            margin-top: 70px;
+            border-top: 1px solid #1e293b;
+            color: #94a3b8;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 760px) {
+            .nav-links { gap: 12px; }
+            .nav-links .nav-feature { display: none; }
+            .features { grid-template-columns: 1fr 1fr; }
+            .hero { padding: 75px 0 65px; }
+        }
+
+        @media (max-width: 520px) {
+            nav { min-height: 68px; }
+            .logo { font-size: 17px; }
+            .nav-links { font-size: 13px; }
+            .features { grid-template-columns: 1fr; }
+            .feature { padding: 23px; }
+            .hero p { font-size: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container">
+        <nav>
+            <a href="/" class="logo">Business<span>Management</span></a>
+
+            <div class="nav-links">
+                <a class="nav-feature" href="#features">Features</a>
+                <a class="nav-feature" href="#about">About</a>
+                <a href="/accounts/login/" class="btn">ERP Login</a>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container">
+            <span class="tag">Business Management System</span>
+
+            <h1>Manage Your Business <span>Smarter.</span></h1>
+
+            <p>
+                A centralized business management platform to organize
+                inventory, sales, purchases, customers, suppliers and reports.
+                Keep your business operations connected in one place.
+            </p>
+
+            <div class="actions">
+                <a href="/accounts/login/" class="btn">Access ERP System</a>
+                <a href="#features" class="btn btn-outline">Explore Features</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <div class="section-heading">
+                <h2>Everything Your Business Needs</h2>
+                <p>
+                    Manage important business operations through one
+                    organized system.
+                </p>
+            </div>
+
+            <div class="features">
+                <article class="feature">
+                    <div class="feature-icon">📦</div>
+                    <h3>Inventory Management</h3>
+                    <p>Organize products, monitor stock levels and manage inventory records.</p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">💰</div>
+                    <h3>Sales Management</h3>
+                    <p>Maintain sales records and keep track of business transactions.</p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">🛒</div>
+                    <h3>Purchase Management</h3>
+                    <p>Record purchases and organize supplier-related transactions.</p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">👥</div>
+                    <h3>Customer Records</h3>
+                    <p>Keep customer information and business records organized.</p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">🏢</div>
+                    <h3>Supplier Management</h3>
+                    <p>Manage supplier details and maintain purchase relationships.</p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">📊</div>
+                    <h3>Reports & Analytics</h3>
+                    <p>Review business reports to understand your operations.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="guides">
+        <div class="container">
+            <div class="section-heading">
+                <h2>Business Guides & Resources</h2>
+                <p>Practical information to help organize everyday business operations.</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📚</div>
+                <h3>Inventory Management: A Practical Guide</h3>
+                <p>Learn about product records, stock movements, low-stock reviews and common inventory mistakes.</p>
+                <a href="/guides/inventory-management/" style="display:inline-block;margin-top:15px;color:#34d399;font-weight:bold">Read the guide →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <h2>One System. Organized Operations.</h2>
+                <p>
+                    Business Management System brings essential business
+                    tools together in a single platform. Its purpose is to
+                    make everyday business record management more organized
+                    and accessible.
+                </p>
+                <a href="/accounts/login/" class="btn">Login to Your System</a>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="cta">
+                <h2>Bring Your Business Operations Together</h2>
+                <p>Access your business management dashboard securely.</p>
+                <a href="/accounts/login/" class="btn">Open ERP Login</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <p>© 2026 Business Management System. All rights reserved.</p>
+        <p style="margin-top:12px">
+            <a href="/about/">About Us</a> | <a href="/privacy-policy/">Privacy Policy</a> |
+            <a href="/terms-and-conditions/">Terms & Conditions</a> |
+            <a href="/contact/">Contact Us</a>
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

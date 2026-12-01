@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Us | Business Management System</title>
+<meta name="description" content="Contact the Business Management System website administrator.">
+
+    <link rel="canonical" href="https://u54ffhm8-django-led-factory.apps-2.websson.cloud/contact/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Business Management System">
+    <meta property="og:title" content="Contact Us | Business Management System">
+    <meta property="og:description" content="Contact the Business Management System website administrator.">
+    <meta property="og:url" content="https://u54ffhm8-django-led-factory.apps-2.websson.cloud/contact/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Contact Us | Business Management System">
+    <meta name="twitter:description" content="Contact the Business Management System website administrator.">
+
+<style>
+body{margin:0;background:#08111f;color:#e2e8f0;font:16px/1.8 Arial,sans-serif}
+main{max-width:800px;margin:55px auto;padding:30px}
+h1{color:#34d399}
+p{color:#b8c5d5}
+a{color:#34d399}
+.back{display:inline-block;margin-bottom:25px}
+.contact{margin-top:25px;padding:24px;background:#101d2d;border:1px solid #243449;border-radius:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to Home</a>
+<h1>Contact Us</h1>
+<p>For questions about this website or the Business Management System, contact us using the official details below.</p>
+
+{% if company %}
+<div class="contact">
+    <h2>{{ company.name }}</h2>
+
+    {% if company.email %}
+    <p>Email: <a href="mailto:{{ company.email }}">{{ company.email }}</a></p>
+    {% endif %}
+
+    {% if company.website %}
+    <p>Website: <a href="{{ company.website }}">{{ company.website }}</a></p>
+    {% endif %}
+</div>
+{% else %}
+<p>Official contact information has not yet been configured.</p>
+{% endif %}
+
+<section class="related-pages">
+<h2>Related Pages</h2>
+<ul>
+<li><a href="/about/">About Us</a></li>
+<li><a href="/privacy-policy/">Privacy Policy</a></li>
+<li><a href="/terms-and-conditions/">Terms and Conditions</a></li>
+</ul>
+</section>
+</main>
+</body>
+</html>
