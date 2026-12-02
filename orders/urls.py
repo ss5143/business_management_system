@@ -34,12 +34,6 @@ urlpatterns = [
     ),
 
     path(
-        "orders/<int:id>/paid/",
-        views.mark_paid,
-        name="mark_paid"
-    ),
-
-    path(
         "orders/<int:id>/invoice/",
         views.invoice,
         name="invoice"

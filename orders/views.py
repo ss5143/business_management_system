@@ -860,28 +860,6 @@ def recalculate_order(order):
     )
 
 
-# =========================================================
-# MARK PAID
-# =========================================================
-@login_required(login_url="login")
-@require_POST
-@transaction.atomic
-def mark_paid(request, id):
-    order = get_object_or_404(
-        Order,
-        id=id,
-        user=request.user
-    )
-
-    order.status = "Paid"
-    order.save(update_fields=["status"])
-
-    messages.success(
-        request,
-        f"Order #{order.id} marked as Paid."
-    )
-
-    return redirect("orders:orders")
 
 # =========================================================
 # INVOICE
@@ -1412,6 +1390,15 @@ def add_payment(request, id):
         user=request.user,
         amount=amount
     )
+
+    total_received = received + amount
+
+    if total_received >= order.total_price:
+        order.status = "Paid"
+    else:
+        order.status = "Pending"
+
+    order.save(update_fields=["status"])
 
     messages.success(request, "Payment کامیابی سے محفوظ ہوگئی۔")
     return redirect("orders:payment_detail", id=id)

@@ -327,35 +327,17 @@
                             <!-- STATUS -->
                             <td>
 
-                                {% if order.status == "Pending" %}
+                                {% if order.status == "Pending" or order.status == "Paid" %}
 
                                     <a href="{% url 'orders:payment_detail' order.id %}"
-                                       class="badge bg-warning text-dark text-decoration-none">
-                                      <i class="bi bi-clock me-1"></i>
-                                      Pending
+                                       class="badge {% if order.status == 'Paid' %}bg-success{% else %}bg-warning text-dark{% endif %} text-decoration-none">
+                                        {% if order.status == "Paid" %}
+                                            <i class="bi bi-check-circle me-1"></i> Paid
+                                        {% else %}
+                                            <i class="bi bi-clock me-1"></i> Pending
+                                        {% endif %}
                                     </a>
 
-                                    <br>
-
-                                    <form method="POST" action="{% url 'orders:mark_paid' order.id %}">
-                                       {% csrf_token %}
-
-                                       <button
-                                           type="submit"
-                                           class="btn btn-success btn-sm mt-2"
-                                           onclick="return confirm('Mark this order as Paid?')"
-                                        >
-                                          <i class="bi bi-check-circle me-1"></i>
-                                           Paid
-                                        </button>
-                                    </form>
-
-                                {% elif order.status == "Paid" %}
-
-                                    <span class="badge bg-success">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Paid
-                                    </span>
 
                                 {% elif order.status == "Delivered" %}
 
