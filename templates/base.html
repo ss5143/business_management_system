@@ -100,12 +100,12 @@
 
         <div class="nav-label">Main</div>
 
-        <a href="{% url 'home' %}" class="menu-link" data-match="/">
+        <a href="{% url 'home' %}" class="menu-link" data-match="{% url 'home' %}">
             <i class="bi bi-grid-1x2-fill"></i>
             Dashboard
         </a>
 
-        <a href="{% url 'add_product' %}" class="menu-link" data-match="/add-product/ /edit-product/ /product/">
+        <a href="{% url 'add_product' %}" class="menu-link" data-match="{% url 'home' %}add-product/ {% url 'home' %}edit-product/ {% url 'home' %}product/">
             <i class="bi bi-box-seam"></i>
             Products
         </a>

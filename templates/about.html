@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About Us | Business Management System</title>
-<meta name="description" content="Learn about the Business Management System and its approach to organized business operations.">
+{% extends "public_base.html" %}
 
+{% block seo %}
+    <title>About Us | Business Management System</title>
+    <meta name="description" content="Learn about the Business Management System and its approach to organized business operations.">
     <link rel="canonical" href="https://businessmanagementsystem.pythonanywhere.com/about/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Business Management System">
@@ -15,54 +12,120 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="About Us | Business Management System">
     <meta name="twitter:description" content="Learn about the Business Management System and its approach to organized business operations.">
+{% endblock %}
 
-<style>
-body{margin:0;background:#08111f;color:#e2e8f0;font:16px/1.8 Arial,sans-serif}
-main{max-width:850px;margin:55px auto;padding:30px}
-h1,h2{color:#34d399}
-p,li{color:#b8c5d5}
-a{color:#34d399}
-.back{display:inline-block;margin-bottom:25px}
-</style>
-</head>
-<body>
-<main>
-<a class="back" href="/">← Back to Home</a>
+{% block extra_head %}
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://businessmanagementsystem.pythonanywhere.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "About Us",
+      "item": "https://businessmanagementsystem.pythonanywhere.com/about/"
+    }
+  ]
+}
+    </script>
+{% endblock %}
 
-<h1>About Business Management System</h1>
+{% block content %}
 
-<p>Business Management System is a business operations platform designed to bring essential record-management activities together in one place.</p>
+<section class="page-hero">
+    <div class="wrap">
+        <nav aria-label="Breadcrumb">
+            <ol class="crumbs">
+                <li><a href="/">Home</a></li>
+                <li aria-current="page">About Us</li>
+            </ol>
+        </nav>
 
-<h2>Our Purpose</h2>
-<p>Managing business records across different tools can become difficult. This platform aims to make everyday business operations more organized by providing a centralized place for important records.</p>
+        <h1 class="reveal">About Business Management System</h1>
 
-<h2>What the System Offers</h2>
-<ul>
-<li>Product and inventory management</li>
-<li>Sales record management</li>
-<li>Purchase management</li>
-<li>Customer records</li>
-<li>Supplier records</li>
-<li>Business reports</li>
-</ul>
+        <div class="meta-row reveal">
+            <span class="pill pill-green"><i class="bi bi-info-circle"></i> Business Management System</span>
+        </div>
 
-<h2>Our Approach</h2>
-<p>We focus on practical business record management, clear organization and access to relevant information for authorized users.</p>
-
-<h2>Who Can Use It?</h2>
-<p>The platform is intended for businesses and authorized team members who need to organize products, transactions and related business records.</p>
-
-<h2>Contact</h2>
-<p>For questions about the platform, visit our <a href="/contact/">Contact Us</a> page.</p>
-
-<section class="related-pages">
-<h2>Related Pages</h2>
-<ul>
-<li><a href="/guides/inventory-management/">Inventory Management Guide</a></li>
-<li><a href="/contact/">Contact Us</a></li>
-<li><a href="/privacy-policy/">Privacy Policy</a></li>
-</ul>
+        <div class="hero-badge" aria-hidden="true">
+            <div class="hero-cube">
+                <div class="side s1"><i class="bi bi-buildings"></i></div>
+                <div class="side s2"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="side s3"><i class="bi bi-receipt"></i></div>
+                <div class="side s4"><i class="bi bi-people-fill"></i></div>
+                <div class="side s5"><i class="bi bi-truck"></i></div>
+                <div class="side s6"><i class="bi bi-cart-check"></i></div>
+            </div>
+        </div>
+    </div>
 </section>
-</main>
-</body>
-</html>
+
+<div class="wrap content-grid">
+
+    <article class="card prose reveal">
+            <p>Business Management System is a business operations platform designed to bring essential record-management activities together in one place.</p>
+
+            <h2>Our Purpose</h2>
+            <p>Managing business records across different tools can become difficult. This platform aims to make everyday business operations more organized by providing a centralized place for important records.</p>
+
+            <h2>What the System Offers</h2>
+            <ul>
+            <li>Product and inventory management</li>
+            <li>Sales record management</li>
+            <li>Purchase management</li>
+            <li>Customer records</li>
+            <li>Supplier records</li>
+            <li>Business reports</li>
+            </ul>
+
+            <h2>Our Approach</h2>
+            <p>We focus on practical business record management, clear organization and access to relevant information for authorized users.</p>
+
+            <h2>Who Can Use It?</h2>
+            <p>The platform is intended for businesses and authorized team members who need to organize products, transactions and related business records.</p>
+
+            <h2>Contact</h2>
+            <p>For questions about the platform, visit our <a href="/contact/">Contact Us</a> page.</p>
+
+            <section class="related">
+            <h2>Related Pages</h2>
+            <ul>
+            <li><a href="/guides/inventory-management/">Inventory Management Guide</a></li>
+            <li><a href="/contact/">Contact Us</a></li>
+            <li><a href="/privacy-policy/">Privacy Policy</a></li>
+            </ul>
+            </section>
+    </article>
+
+    <aside class="side-stack">
+        <div class="card side-card toc reveal">
+            <h3><i class="bi bi-list-nested me-1"></i> On this page</h3>
+            <ul class="side-links" id="tocList"></ul>
+        </div>
+        <div class="card side-card reveal">
+            <h3><i class="bi bi-journal-bookmark me-1"></i> Business Guides</h3>
+            <ul class="side-links">
+                        <li><a href="/guides/inventory-management/"><i class="bi bi-box-seam"></i> Inventory Management</a></li>
+                        <li><a href="/guides/stock-management/"><i class="bi bi-boxes"></i> Stock Management</a></li>
+                        <li><a href="/guides/inventory-control/"><i class="bi bi-sliders"></i> Inventory Control</a></li>
+                        <li><a href="/guides/warehouse-management/"><i class="bi bi-building"></i> Warehouse Management</a></li>
+            </ul>
+        </div>
+        <div class="card side-cta tilt reveal" data-tilt="6">
+            <span class="icon-3d pop" style="margin:0 auto 14px"><i class="bi bi-speedometer2"></i></span>
+            <h3 class="pop">Manage your stock in one place</h3>
+            <p class="pop">Products, sales, purchases and reports together.</p>
+            <a href="/accounts/login/" class="btn btn-success pop"><i class="bi bi-box-arrow-in-right"></i> ERP Login</a>
+        </div>
+    </aside>
+
+</div>
+
+{% endblock %}

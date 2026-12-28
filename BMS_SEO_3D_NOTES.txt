@@ -1,0 +1,34 @@
+BUSINESS MANAGEMENT SYSTEM - SEO PAGES 3D UPDATE (Dec 28, 2026)
+===============================================================
+
+KYA BADLA
+- Home (landing), About, Contact, Privacy Policy, Terms & Conditions aur 4 guides
+  ab ek naye 3D design mein hain (wahi theme jo app ke andar hai):
+  3D chalta background, glass header + mobile menu, ghoomte 3D cube,
+  home par 3D dashboard preview, tilt hone wale cards, FAQ, aur naya footer.
+- Guides ke saath "On this page" list, baqi guides ke links, aur reading progress bar.
+
+SEO WAISA HI
+- Har page ka title, description, canonical, Open Graph, Twitter tags, JSON-LD,
+  google-site-verification aur AdSense script bilkul wahi hain. URLs wahi hain.
+- Text content wahi hai (sirf "Back to Home" links aur choti footer lines hata kar
+  naya header/footer lagaya).
+- Naya izafa: har andar wale page par Breadcrumb schema, aur home par FAQ schema.
+  Home par baqi 3 guides ke link bhi (pehle sirf 1 tha).
+
+CHOTE FIXES
+- Google se login karne wale ab /dashboard/ par jaate hain (pehle public home "/" par).
+- App sidebar mein Dashboard/Products link ab sahi page par highlight hota hai.
+- Company Settings ka Back button ab dashboard par jata hai.
+
+NAYI FILES
+- templates/public_base.html, static/public.css, static/js/public.js
+
+KOI MIGRATION NAHI. Database ko kuch nahi hota.
+
+APPLY KARNE KA TAREEQA
+1. Backup lein (khaas kar db.sqlite3 aur media).
+2. Changed-files zip ki files project folder mein paste karke Replace karein.
+3. python manage.py check
+   python manage.py collectstatic --noinput
+4. PythonAnywhere par: Web tab mein Reload dabayein, phir browser mein Ctrl+F5.

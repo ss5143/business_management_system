@@ -41,3 +41,41 @@ class LoginTests(TestCase):
     def test_dashboard_needs_login(self):
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 302)
+
+
+class PublicPagesTests(TestCase):
+
+    PAGES = [
+        "/", "/about/", "/contact/", "/privacy-policy/", "/terms-and-conditions/",
+        "/guides/inventory-management/", "/guides/stock-management/",
+        "/guides/inventory-control/", "/guides/warehouse-management/",
+    ]
+
+    def test_public_pages_render_with_seo_tags(self):
+        for url in self.PAGES:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                html = response.content.decode()
+                self.assertEqual(html.count("<title>"), 1)
+                self.assertEqual(html.count("<h1"), 1)
+                self.assertIn('<link rel="canonical"', html)
+                self.assertIn('name="description"', html)
+                self.assertIn('property="og:title"', html)
+                self.assertIn("public.css", html)
+
+    def test_home_keeps_verification_and_adsense(self):
+        html = self.client.get("/").content.decode()
+        self.assertIn("google-site-verification", html)
+        self.assertIn("pagead2.googlesyndication.com", html)
+        self.assertIn("ERP Login", html)
+
+    def test_logged_in_visitor_sees_dashboard_button(self):
+        get_user_model().objects.create_user(username="u2", password="pass-12345")
+        self.client.login(username="u2", password="pass-12345")
+        self.assertContains(self.client.get("/"), "Open Dashboard")
+
+    def test_robots_sitemap_ads(self):
+        self.assertContains(self.client.get("/robots.txt"), "Sitemap:")
+        self.assertContains(self.client.get("/sitemap.xml"), "/guides/stock-management/")
+        self.assertEqual(self.client.get("/ads.txt").status_code, 200)

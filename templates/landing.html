@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta name="google-site-verification" content="qexUVObtFHe4RNIWsWn0fCzmjcaYO-FIEcDLKtgpacs" />
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "public_base.html" %}
 
+{% block seo %}
+    <meta name="google-site-verification" content="qexUVObtFHe4RNIWsWn0fCzmjcaYO-FIEcDLKtgpacs" />
     <title>Business Management System | Smart Business ERP</title>
     <meta name="description" content="Manage inventory, sales, purchases, customers, suppliers and business reports in one simple Business Management System.">
-
     <link rel="canonical" href="https://businessmanagementsystem.pythonanywhere.com/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Business Management System">
@@ -17,8 +13,6 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Business Management System | Smart Business ERP">
     <meta name="twitter:description" content="Manage inventory, sales, purchases, customers, suppliers and business reports in one simple Business Management System.">
-
-
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -50,369 +44,282 @@
   ]
 }
     </script>
-
     <meta name="robots" content="index, follow">
+{% endblock %}
 
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #08111f;
-            color: #f1f5f9;
-            line-height: 1.6;
-        }
-
-        a { text-decoration: none; color: inherit; }
-
-        .container {
-            width: min(1120px, 90%);
-            margin: auto;
-        }
-
-        header {
-            border-bottom: 1px solid #1e293b;
-            background: #08111fee;
-        }
-
-        nav {
-            min-height: 76px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .logo {
-            font-size: 21px;
-            font-weight: 800;
-            color: #fff;
-        }
-
-        .logo span { color: #34d399; }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            color: #cbd5e1;
-            font-size: 14px;
-        }
-
-        .nav-links a:hover { color: #34d399; }
-
-        .btn {
-            display: inline-block;
-            padding: 12px 22px;
-            border-radius: 9px;
-            background: #10b981;
-            color: #04130e;
-            font-weight: 700;
-            transition: .2s;
-        }
-
-        .btn:hover {
-            background: #34d399;
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: #e2e8f0;
-            border: 1px solid #475569;
-        }
-
-        .hero {
-            padding: 105px 0 90px;
-            text-align: center;
-            background:
-                radial-gradient(ellipse at 50% 0%, #123b3a 0%, transparent 65%);
-        }
-
-        .tag {
-            display: inline-block;
-            padding: 7px 15px;
-            border: 1px solid #166b55;
-            border-radius: 30px;
-            color: #6ee7b7;
-            font-size: 13px;
-            margin-bottom: 22px;
-        }
-
-        h1 {
-            max-width: 850px;
-            margin: auto;
-            font-size: clamp(38px, 6vw, 66px);
-            line-height: 1.12;
-            letter-spacing: -2px;
-        }
-
-        h1 span { color: #34d399; }
-
-        .hero p {
-            max-width: 690px;
-            margin: 24px auto 30px;
-            color: #a8b5c7;
-            font-size: 17px;
-        }
-
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-
-        section { padding: 78px 0; }
-
-        .section-heading {
-            text-align: center;
-            max-width: 680px;
-            margin: 0 auto 42px;
-        }
-
-        .section-heading h2 {
-            font-size: clamp(28px, 4vw, 40px);
-            margin-bottom: 12px;
-        }
-
-        .section-heading p { color: #94a3b8; }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .feature {
-            padding: 27px;
-            background: #101d2d;
-            border: 1px solid #243449;
-            border-radius: 15px;
-        }
-
-        .feature-icon {
-            width: 48px;
-            height: 48px;
-            display: grid;
-            place-items: center;
-            background: #123b35;
-            border-radius: 12px;
-            font-size: 23px;
-            margin-bottom: 18px;
-        }
-
-        .feature h3 { margin-bottom: 9px; font-size: 19px; }
-        .feature p { color: #9cabbc; font-size: 14px; }
-
-        .about {
-            background: #0d1928;
-            border-top: 1px solid #1e293b;
-            border-bottom: 1px solid #1e293b;
-        }
-
-        .about-content {
-            max-width: 760px;
-            margin: auto;
-            text-align: center;
-        }
-
-        .about-content p {
-            color: #a8b5c7;
-            margin: 15px 0 25px;
-        }
-
-        .cta {
-            text-align: center;
-            padding: 75px 20px;
-            background: linear-gradient(120deg, #103c35, #142b43);
-            border-radius: 20px;
-        }
-
-        .cta h2 { font-size: clamp(27px, 4vw, 38px); }
-        .cta p { color: #c1d0dc; margin: 12px 0 25px; }
-
-        footer {
-            padding: 28px 0;
-            margin-top: 70px;
-            border-top: 1px solid #1e293b;
-            color: #94a3b8;
-            text-align: center;
-            font-size: 13px;
-        }
-
-        @media (max-width: 760px) {
-            .nav-links { gap: 12px; }
-            .nav-links .nav-feature { display: none; }
-            .features { grid-template-columns: 1fr 1fr; }
-            .hero { padding: 75px 0 65px; }
-        }
-
-        @media (max-width: 520px) {
-            nav { min-height: 68px; }
-            .logo { font-size: 17px; }
-            .nav-links { font-size: 13px; }
-            .features { grid-template-columns: 1fr; }
-            .feature { padding: 23px; }
-            .hero p { font-size: 15px; }
-        }
-    </style>
+{% block extra_head %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "What can I manage with this system?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Products and stock, sales orders and payments, purchases, customers, suppliers and business reports."}},
+        {"@type": "Question", "name": "Do I need an account?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. The ERP area is private and needs a login. You can sign in with a username and password or with Google."}},
+        {"@type": "Question", "name": "Can I print invoices?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every order has an invoice that you can print or download as a PDF, with your company name and logo."}},
+        {"@type": "Question", "name": "Can I export my product list?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. The product list can be exported to an Excel file."}},
+        {"@type": "Question", "name": "Does it work on a phone?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Yes. The pages adjust to phone screens, and the system can be installed as an app from the browser."}}
+      ]
+    }
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3647739899430612"
      crossorigin="anonymous"></script>
+{% endblock %}
 
-    <link rel="icon" type="image/png" href="/static/favicon.png?v=1">
-    <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#16a34a">
-</head>
+{% block content %}
 
-<body>
+<!-- =========================
+     HERO
+========================== -->
+<section class="hero-3d">
+    <div class="wrap hero-grid">
 
-<header>
-    <div class="container">
-        <nav>
-            <a href="/" class="logo">Business<span>Management</span></a>
-
-            <div class="nav-links">
-                <a class="nav-feature" href="#features">Features</a>
-                <a class="nav-feature" href="#about">About</a>
-                <a href="/accounts/login/" class="btn">ERP Login</a>
-            </div>
-        </nav>
-    </div>
-</header>
-
-<main>
-    <section class="hero">
-        <div class="container">
-            <span class="tag">Business Management System</span>
-
+        <div class="reveal">
+            <span class="eyebrow"><i class="bi bi-stars"></i> Business Management System</span>
             <h1>Business Management System for <span>Smarter Business Operations.</span></h1>
-
-            <p>
+            <p class="lead-text">
                 A centralized business management platform to organize
                 inventory, sales, purchases, customers, suppliers and reports.
                 Keep your business operations connected in one place.
             </p>
-
-            <div class="actions">
-                <a href="/accounts/login/" class="btn">Access ERP System</a>
-                <a href="#features" class="btn btn-outline">Explore Features</a>
+            <div class="hero-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'home' %}" class="btn btn-success btn-lg">
+                    <i class="bi bi-speedometer2"></i> Open Dashboard
+                </a>
+                {% else %}
+                <a href="/accounts/login/" class="btn btn-success btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Access ERP System
+                </a>
+                {% endif %}
+                <a href="#features" class="btn btn-ghost btn-lg">
+                    <i class="bi bi-grid-3x3-gap"></i> Explore Features
+                </a>
+            </div>
+            <div class="trust-row">
+                <span><i class="bi bi-check-circle-fill"></i>Stock &amp; sales</span>
+                <span><i class="bi bi-check-circle-fill"></i>Invoices &amp; PDF</span>
+                <span><i class="bi bi-check-circle-fill"></i>Works on mobile</span>
             </div>
         </div>
-    </section>
 
-    <section id="features">
-        <div class="container">
-            <div class="section-heading">
-                <h2>Everything Your Business Needs</h2>
-                <p>
-                    Manage important business operations through one
-                    organized system.
-                </p>
+        <div class="mockup-stage reveal" aria-hidden="true">
+            <div class="float-chip c1"><i class="bi bi-cart-check"></i> New order saved</div>
+            <div class="mockup">
+                <div class="mock-bar"><span></span><span></span><span></span></div>
+                <div class="mock-stats">
+                    <div class="mock-stat s1"><small>Sales</small><b>Rs. 48,500</b></div>
+                    <div class="mock-stat s2"><small>Orders</small><b>126</b></div>
+                    <div class="mock-stat s3"><small>Stock</small><b>2,340</b></div>
+                </div>
+                <div class="mock-chart">
+                    <i style="height:35%;animation-delay:.1s"></i>
+                    <i style="height:55%;animation-delay:.2s"></i>
+                    <i style="height:42%;animation-delay:.3s"></i>
+                    <i style="height:70%;animation-delay:.4s"></i>
+                    <i style="height:60%;animation-delay:.5s"></i>
+                    <i style="height:85%;animation-delay:.6s"></i>
+                    <i style="height:95%;animation-delay:.7s"></i>
+                </div>
+                <div class="mock-rows">
+                    <div><span>Invoice #INV-1042</span><b>Paid</b></div>
+                    <div><span>Low stock alert</span><b>3 items</b></div>
+                </div>
             </div>
+            <div class="float-chip c2"><i class="bi bi-graph-up-arrow"></i> Monthly report ready</div>
+        </div>
 
-            <div class="features">
-                <article class="feature">
-                    <div class="feature-icon">📦</div>
-                    <h3>Inventory Management</h3>
-                    <p>Organize products, monitor stock levels and manage inventory records.</p>
-                </article>
+    </div>
+</section>
 
-                <article class="feature">
-                    <div class="feature-icon">💰</div>
-                    <h3>Sales Management</h3>
-                    <p>Maintain sales records and keep track of business transactions.</p>
-                </article>
+<!-- =========================
+     FEATURES
+========================== -->
+<section class="section" id="features">
+    <div class="wrap">
+        <div class="section-head reveal">
+            <h2>Everything Your Business <span class="grad-text">Needs</span></h2>
+            <p>Manage important business operations through one organized system.</p>
+        </div>
 
-                <article class="feature">
-                    <div class="feature-icon">🛒</div>
-                    <h3>Purchase Management</h3>
-                    <p>Record purchases and organize supplier-related transactions.</p>
-                </article>
+        <div class="feature-grid">
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d pop"><i class="bi bi-box-seam"></i></span>
+                <h3 class="pop">Inventory Management</h3>
+                <p>Organize products, monitor stock levels and manage inventory records.</p>
+            </article>
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d i-blue pop"><i class="bi bi-cash-stack"></i></span>
+                <h3 class="pop">Sales Management</h3>
+                <p>Maintain sales records and keep track of business transactions.</p>
+            </article>
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d i-orange pop"><i class="bi bi-cart-plus"></i></span>
+                <h3 class="pop">Purchase Management</h3>
+                <p>Record purchases and organize supplier-related transactions.</p>
+            </article>
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d i-cyan pop"><i class="bi bi-people-fill"></i></span>
+                <h3 class="pop">Customer Records</h3>
+                <p>Keep customer information and business records organized.</p>
+            </article>
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d i-violet pop"><i class="bi bi-building"></i></span>
+                <h3 class="pop">Supplier Management</h3>
+                <p>Manage supplier details and maintain purchase relationships.</p>
+            </article>
+            <article class="card feature-card tilt reveal">
+                <span class="icon-3d i-pink pop"><i class="bi bi-bar-chart-line"></i></span>
+                <h3 class="pop">Reports &amp; Analytics</h3>
+                <p>Review business reports to understand your operations.</p>
+            </article>
+        </div>
+    </div>
+</section>
 
-                <article class="feature">
-                    <div class="feature-icon">👥</div>
-                    <h3>Customer Records</h3>
-                    <p>Keep customer information and business records organized.</p>
-                </article>
-
-                <article class="feature">
-                    <div class="feature-icon">🏢</div>
-                    <h3>Supplier Management</h3>
-                    <p>Manage supplier details and maintain purchase relationships.</p>
-                </article>
-
-                <article class="feature">
-                    <div class="feature-icon">📊</div>
-                    <h3>Reports & Analytics</h3>
-                    <p>Review business reports to understand your operations.</p>
-                </article>
+<!-- =========================
+     HOW IT WORKS
+========================== -->
+<section class="section">
+    <div class="wrap">
+        <div class="section-head reveal">
+            <h2>How It Works</h2>
+            <p>Three simple steps from stock to report.</p>
+        </div>
+        <div class="steps">
+            <div class="card step tilt reveal" data-tilt="6">
+                <span class="icon-3d i-blue pop"><i class="bi bi-box-seam"></i></span>
+                <h3>Add your products</h3>
+                <p>Enter names, categories, units, prices and opening stock.</p>
+            </div>
+            <div class="card step tilt reveal" data-tilt="6">
+                <span class="icon-3d pop"><i class="bi bi-receipt"></i></span>
+                <h3>Record sales and purchases</h3>
+                <p>Create orders, take payments and print invoices; stock updates with each sale.</p>
+            </div>
+            <div class="card step tilt reveal" data-tilt="6">
+                <span class="icon-3d i-violet pop"><i class="bi bi-graph-up-arrow"></i></span>
+                <h3>Review your reports</h3>
+                <p>See daily sales, profit, low stock and monthly trends on one dashboard.</p>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-
-    <section id="guides">
-        <div class="container">
-            <div class="section-heading">
-                <h2>Business Guides & Resources</h2>
-                <p>Practical information to help organize everyday business operations.</p>
-            </div>
-            <div class="feature">
-                <div class="feature-icon">📚</div>
+<!-- =========================
+     GUIDES
+========================== -->
+<section class="section" id="guides">
+    <div class="wrap">
+        <div class="section-head reveal">
+            <h2>Business Guides &amp; Resources</h2>
+            <p>Practical information to help organize everyday business operations.</p>
+        </div>
+        <div class="guide-grid">
+            <a href="/guides/inventory-management/" class="card guide-card tilt reveal" data-tilt="7">
+                <span class="icon-3d pop"><i class="bi bi-box-seam"></i></span>
                 <h3>Inventory Management: A Practical Guide</h3>
                 <p>Learn about product records, stock movements, low-stock reviews and common inventory mistakes.</p>
-                <a href="/guides/inventory-management/" style="display:inline-block;margin-top:15px;color:#34d399;font-weight:bold">Read the guide →</a>
-            </div>
+                <span class="more">Read the guide <i class="bi bi-arrow-right"></i></span>
+            </a>
+            <a href="/guides/stock-management/" class="card guide-card tilt reveal" data-tilt="7">
+                <span class="icon-3d i-blue pop"><i class="bi bi-boxes"></i></span>
+                <h3>Stock Management Guide</h3>
+                <p>Learn how to track stock in and out, monitor inventory levels and improve stock control.</p>
+                <span class="more">Read the guide <i class="bi bi-arrow-right"></i></span>
+            </a>
+            <a href="/guides/inventory-control/" class="card guide-card tilt reveal" data-tilt="7">
+                <span class="icon-3d i-orange pop"><i class="bi bi-sliders"></i></span>
+                <h3>Inventory Control Techniques</h3>
+                <p>Practical techniques for stock tracking, reorder levels, stock accuracy and inventory reports.</p>
+                <span class="more">Read the guide <i class="bi bi-arrow-right"></i></span>
+            </a>
+            <a href="/guides/warehouse-management/" class="card guide-card tilt reveal" data-tilt="7">
+                <span class="icon-3d i-violet pop"><i class="bi bi-building"></i></span>
+                <h3>Warehouse Management</h3>
+                <p>Basics of storage organization, receiving, picking, stock tracking and warehouse safety.</p>
+                <span class="more">Read the guide <i class="bi bi-arrow-right"></i></span>
+            </a>
         </div>
-    </section>
-
-    <section class="about" id="about">
-        <div class="container">
-            <div class="about-content">
-                <h2>One System. Organized Operations.</h2>
-                <p>
-                    Business Management System brings essential business
-                    tools together in a single platform. Its purpose is to
-                    make everyday business record management more organized
-                    and accessible.
-                </p>
-                <a href="/accounts/login/" class="btn">Login to Your System</a>
-            </div>
-        </div>
-    </section>
-
-    <section>
-        <div class="container">
-            <div class="cta">
-                <h2>Bring Your Business Operations Together</h2>
-                <p>Access your business management dashboard securely.</p>
-                <a href="/accounts/login/" class="btn">Open ERP Login</a>
-            </div>
-        </div>
-    </section>
-</main>
-
-<footer>
-    <div class="container">
-        <p>© 2026 Business Management System. All rights reserved.</p>
-        <p style="margin-top:12px">
-            <a href="/about/">About Us</a> | <a href="/privacy-policy/">Privacy Policy</a> |
-            <a href="/terms-and-conditions/">Terms & Conditions</a> |
-            <a href="/contact/">Contact Us</a>
-        </p>
     </div>
-</footer>
+</section>
 
+<!-- =========================
+     ABOUT
+========================== -->
+<section class="section" id="about">
+    <div class="wrap split">
+        <div class="reveal">
+            <span class="eyebrow"><i class="bi bi-diagram-3"></i> About</span>
+            <h2>One System. <span class="grad-text">Organized Operations.</span></h2>
+            <p>
+                Business Management System brings essential business
+                tools together in a single platform. Its purpose is to
+                make everyday business record management more organized
+                and accessible.
+            </p>
+            <a href="/accounts/login/" class="btn btn-success btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Login to Your System
+            </a>
+        </div>
+        <div class="stack-3d reveal" aria-hidden="true">
+            <div class="layer l1"><i class="bi bi-bar-chart-line"></i> Reports &amp; analytics</div>
+            <div class="layer l2"><i class="bi bi-receipt"></i> Sales, payments &amp; invoices</div>
+            <div class="layer l3"><i class="bi bi-box-seam"></i> Products &amp; stock</div>
+        </div>
+    </div>
+</section>
 
-<script>
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/service-worker.js")
-            .catch(error => console.error("PWA registration failed:", error));
-    });
-}
-</script>
-</body>
+<!-- =========================
+     FAQ
+========================== -->
+<section class="section" id="faq">
+    <div class="wrap">
+        <div class="section-head reveal">
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq">
+            <details class="card reveal">
+                <summary>What can I manage with this system? <i class="bi bi-plus-lg"></i></summary>
+                <p>Products and stock, sales orders and payments, purchases, customers, suppliers and business reports.</p>
+            </details>
+            <details class="card reveal">
+                <summary>Do I need an account? <i class="bi bi-plus-lg"></i></summary>
+                <p>Yes. The ERP area is private and needs a login. You can sign in with a username and password or with Google.</p>
+            </details>
+            <details class="card reveal">
+                <summary>Can I print invoices? <i class="bi bi-plus-lg"></i></summary>
+                <p>Yes. Every order has an invoice that you can print or download as a PDF, with your company name and logo.</p>
+            </details>
+            <details class="card reveal">
+                <summary>Can I export my product list? <i class="bi bi-plus-lg"></i></summary>
+                <p>Yes. The product list can be exported to an Excel file.</p>
+            </details>
+            <details class="card reveal">
+                <summary>Does it work on a phone? <i class="bi bi-plus-lg"></i></summary>
+                <p>Yes. The pages adjust to phone screens, and the system can be installed as an app from the browser.</p>
+            </details>
+        </div>
+    </div>
+</section>
 
-</html>
+<!-- =========================
+     CTA
+========================== -->
+<section class="section">
+    <div class="wrap">
+        <div class="cta-3d reveal">
+            <h2>Bring Your Business Operations Together</h2>
+            <p>Access your business management dashboard securely.</p>
+            <a href="/accounts/login/" class="btn btn-warning btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Open ERP Login
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

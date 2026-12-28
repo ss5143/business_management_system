@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact Us | Business Management System</title>
-<meta name="description" content="Contact the Business Management System website administrator.">
+{% extends "public_base.html" %}
 
+{% block seo %}
+    <title>Contact Us | Business Management System</title>
+    <meta name="description" content="Contact the Business Management System website administrator.">
     <link rel="canonical" href="https://businessmanagementsystem.pythonanywhere.com/contact/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Business Management System">
@@ -15,38 +12,87 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Contact Us | Business Management System">
     <meta name="twitter:description" content="Contact the Business Management System website administrator.">
+{% endblock %}
 
-<style>
-body{margin:0;background:#08111f;color:#e2e8f0;font:16px/1.8 Arial,sans-serif}
-main{max-width:800px;margin:55px auto;padding:30px}
-h1{color:#34d399}
-p{color:#b8c5d5}
-a{color:#34d399}
-.back{display:inline-block;margin-bottom:25px}
-.contact{margin-top:25px;padding:24px;background:#101d2d;border:1px solid #243449;border-radius:14px}
-</style>
-</head>
-<body>
-<main>
-<a class="back" href="/">← Back to Home</a>
-<h1>Contact Us</h1>
-<p>For questions about this website or the Business Management System, contact us using the official details below.</p>
+{% block extra_head %}
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://businessmanagementsystem.pythonanywhere.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Contact Us",
+      "item": "https://businessmanagementsystem.pythonanywhere.com/contact/"
+    }
+  ]
+}
+    </script>
+{% endblock %}
 
-<div class="contact">
-    <h2>Muhammad Saad</h2>
-    <p>Email: <a href="mailto:ss5944532@gmail.com">ss5944532@gmail.com</a></p>
+{% block content %}
+
+<section class="page-hero">
+    <div class="wrap">
+        <nav aria-label="Breadcrumb">
+            <ol class="crumbs">
+                <li><a href="/">Home</a></li>
+                <li aria-current="page">Contact Us</li>
+            </ol>
+        </nav>
+
+        <h1 class="reveal">Contact Us</h1>
+
+        <div class="meta-row reveal">
+            <span class="pill pill-green"><i class="bi bi-info-circle"></i> Business Management System</span>
+        </div>
+
+        <div class="hero-badge" aria-hidden="true">
+            <div class="hero-cube">
+                <div class="side s1"><i class="bi bi-envelope-paper"></i></div>
+                <div class="side s2"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="side s3"><i class="bi bi-receipt"></i></div>
+                <div class="side s4"><i class="bi bi-people-fill"></i></div>
+                <div class="side s5"><i class="bi bi-truck"></i></div>
+                <div class="side s6"><i class="bi bi-cart-check"></i></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="wrap content-grid single">
+
+    <article class="card prose reveal">
+            <p>For questions about this website or the Business Management System, contact us using the official details below.</p>
+
+            <div class="contact-card">
+                <span class="icon-3d"><i class="bi bi-person-badge"></i></span>
+                <div>
+                <h2>Muhammad Saad</h2>
+                <p>Email: <a href="mailto:ss5944532@gmail.com">ss5944532@gmail.com</a></p>
+            </div>
+            </div>
+
+
+
+            <section class="related">
+            <h2>Related Pages</h2>
+            <ul>
+            <li><a href="/about/">About Us</a></li>
+            <li><a href="/privacy-policy/">Privacy Policy</a></li>
+            <li><a href="/terms-and-conditions/">Terms and Conditions</a></li>
+            </ul>
+            </section>
+    </article>
+
+
 </div>
 
-
-
-<section class="related-pages">
-<h2>Related Pages</h2>
-<ul>
-<li><a href="/about/">About Us</a></li>
-<li><a href="/privacy-policy/">Privacy Policy</a></li>
-<li><a href="/terms-and-conditions/">Terms and Conditions</a></li>
-</ul>
-</section>
-</main>
-</body>
-</html>
+{% endblock %}

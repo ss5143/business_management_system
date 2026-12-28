@@ -77,7 +77,7 @@
                     <button type="submit" class="btn btn-success btn-lg">
                         <i class="bi bi-check-circle"></i> Save Company Details
                     </button>
-                    <a href="{{ next_url|default:"/" }}" class="btn btn-secondary btn-lg">
+                    <a href="{% if next_url %}{{ next_url }}{% else %}{% url 'home' %}{% endif %}" class="btn btn-secondary btn-lg">
                         <i class="bi bi-arrow-left"></i> Back
                     </a>
                 </div>
