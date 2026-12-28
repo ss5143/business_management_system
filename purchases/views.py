@@ -1,5 +1,6 @@
 
 from django.shortcuts import render, redirect
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from .forms import PurchaseForm
@@ -14,6 +15,7 @@ def add_purchase(request):
             purchase = form.save(commit=False)
             purchase.user = request.user
             purchase.save()
+            messages.success(request, "Purchase saved successfully.")
 
             return redirect("home")
     else:

@@ -7,8 +7,8 @@ def pwa_manifest(request):
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#0f172a",
-        "theme_color": "#16a34a",
+        "background_color": "#070b18",
+        "theme_color": "#0c1226",
         "description": "Manage products, sales, purchases, customers and business reports.",
         "icons": [
             {"src": "/static/images/app-icon-192.png?v=3", "sizes": "192x192", "type": "image/png"},

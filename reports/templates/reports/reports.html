@@ -1,745 +1,179 @@
-
 {% extends "base.html" %}
+
+{% block title %}Reports | Business Management System{% endblock %}
 
 {% block content %}
 
-<style>
-    .reports-page {
-        color: #e2e8f0;
-        padding: 10px 0 30px;
-    }
-
-    .report-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 25px;
-    }
-
-    .report-heading h2 {
-        color: #f8fafc;
-        font-weight: 700;
-        font-size: 25px;
-        margin-bottom: 5px;
-    }
-
-    .report-heading p {
-        color: #94a3b8;
-        margin: 0;
-        font-size: 13px;
-    }
-
-    .btn-dashboard {
-        background: #334155;
-        color: #fff;
-        border: 1px solid #475569;
-        border-radius: 9px;
-        padding: 10px 17px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 500;
-    }
-
-    .btn-dashboard:hover {
-        background: #475569;
-        color: #fff;
-    }
-
-    .summary-card {
-        border: 1px solid #334155;
-        border-radius: 14px;
-        min-height: 135px;
-        overflow: hidden;
-        transition: 0.25s;
-    }
-
-    .summary-card:hover {
-        transform: translateY(-4px);
-    }
-
-    .summary-card .card-body {
-        padding: 22px;
-    }
-
-    .summary-card h6 {
-        font-size: 13px;
-        font-weight: 500;
-        margin-bottom: 13px;
-        opacity: 0.9;
-    }
-
-    .summary-card h2 {
-        font-size: 25px;
-        font-weight: 700;
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .sales-summary {
-        background: linear-gradient(135deg, #166534, #15803d);
-    }
-
-    .quantity-summary {
-        background: linear-gradient(135deg, #1d4ed8, #2563eb);
-    }
-
-    .purchase-summary {
-        background: linear-gradient(135deg, #a16207, #ca8a04);
-        color: #fff;
-    }
-
-    .report-card {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 14px;
-        overflow: hidden;
-        margin-bottom: 25px;
-    }
-
-    .report-card .card-header {
-        padding: 17px 22px;
-        border-bottom: 1px solid #334155;
-    }
-
-    .sales-header {
-        background: #172554;
-        color: #fff;
-    }
-
-    .purchase-header {
-        background: #14532d;
-        color: #fff;
-    }
-
-    .report-card .card-header h5 {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 600;
-    }
-
-    .report-card .card-body {
-        padding: 20px;
-    }
-
-    .report-table {
-        width: 100%;
-        margin: 0;
-        border-color: #334155;
-        color: #e2e8f0;
-    }
-
-    .report-table thead th {
-        background: #0f172a;
-        color: #cbd5e1;
-        padding: 14px 12px;
-        border-color: #334155;
-        font-size: 12px;
-        font-weight: 600;
-        white-space: nowrap;
-        vertical-align: middle;
-    }
-
-    .report-table tbody td {
-        background: #1e293b;
-        color: #cbd5e1;
-        padding: 13px 12px;
-        border-color: #334155;
-        font-size: 13px;
-        vertical-align: middle;
-    }
-
-    .report-table tbody tr:hover td {
-        background: #263449;
-    }
-
-    .sales-table {
-        min-width: 1100px;
-    }
-
-    .purchase-table {
-        min-width: 950px;
-    }
-
-    .customer-name,
-    .supplier-name {
-        color: #f8fafc;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .customer-name i,
-    .supplier-name i {
-        color: #22c55e;
-        margin-right: 5px;
-    }
-
-    .products-list {
-        min-width: 280px;
-    }
-
-    .product-box {
-        background: #0f172a;
-        border: 1px solid #334155;
-        border-radius: 9px;
-        padding: 10px;
-        margin-bottom: 7px;
-    }
-
-    .product-box:last-child {
-        margin-bottom: 0;
-    }
-
-    .product-name {
-        color: #f8fafc;
-        font-size: 13px;
-        margin-bottom: 7px;
-        overflow-wrap: anywhere;
-    }
-
-    .product-name i {
-        color: #facc15;
-        margin-right: 5px;
-    }
-
-    .product-details {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        flex-wrap: wrap;
-    }
-
-    .category-badge {
-        background: #0e7490;
-        color: #e0f2fe;
-        padding: 5px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .quantity-badge {
-        background: #1d4ed8;
-        color: #fff;
-        padding: 5px 8px;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .total-qty-badge {
-        display: inline-block;
-        background: #1d4ed8;
-        color: #fff;
-        padding: 7px 11px;
-        border-radius: 7px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .total-price {
-        color: #4ade80;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .date-text {
-        color: #f8fafc;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .time-text {
-        color: #94a3b8;
-        white-space: nowrap;
-    }
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 7px 10px;
-        border-radius: 7px;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .status-pending {
-        background: #854d0e;
-        color: #fef08a;
-    }
-
-    .status-paid {
-        background: #166534;
-        color: #bbf7d0;
-    }
-
-    .status-delivered {
-        background: #155e75;
-        color: #cffafe;
-    }
-
-    .status-cancelled {
-        background: #991b1b;
-        color: #fecaca;
-    }
-
-    .status-other {
-        background: #475569;
-        color: #f1f5f9;
-    }
-
-    .purchase-product-box {
-        min-width: 200px;
-    }
-
-    .empty-state {
-        padding: 40px 15px !important;
-        text-align: center;
-        color: #94a3b8 !important;
-    }
-
-    .empty-state i {
-        display: block;
-        font-size: 36px;
-        color: #64748b;
-        margin-bottom: 12px;
-    }
-
-    .empty-state h5 {
-        color: #cbd5e1;
-        font-size: 15px;
-        font-weight: 600;
-    }
-
-    .empty-state p {
-        color: #94a3b8;
-        font-size: 12px;
-        margin-bottom: 0;
-    }
-
-    .text-muted {
-        color: #94a3b8 !important;
-    }
-
-    @media (max-width: 768px) {
-        .report-heading h2 {
-            font-size: 21px;
-        }
-
-        .summary-card h2 {
-            font-size: 22px;
-        }
-
-        .report-card .card-body {
-            padding: 12px;
-        }
-
-        .summary-card .card-body {
-            padding: 18px;
-        }
-    }
-</style>
-
-<div class="container-fluid reports-page">
-
-    <!-- HEADER -->
-    <div class="report-heading">
-
-        <div>
-            <h2>
-                <i class="bi bi-bar-chart-line-fill me-2 text-success"></i>
-                Business Reports
-            </h2>
-
-            <p>
-                Business Management System Business Summary
-            </p>
-        </div>
-
-        <a href="/dashboard/" class="btn-dashboard">
-            <i class="bi bi-house-door-fill me-2"></i>
-            Dashboard
+<div class="page-head reveal">
+    <div>
+        <h2>
+            <span class="head-icon violet"><i class="bi bi-bar-chart-line-fill"></i></span>
+            Business Reports
+        </h2>
+        <p>Sales and purchase summary.</p>
+    </div>
+    <div class="head-actions">
+        <button type="button" class="btn btn-ghost" onclick="window.print()">
+            <i class="bi bi-printer"></i> Print
+        </button>
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+            <i class="bi bi-house-door-fill"></i> Dashboard
         </a>
-
     </div>
+</div>
 
-
-    <!-- SUMMARY CARDS -->
-    <div class="row g-4 mb-4">
-
-        <div class="col-md-4">
-
-            <div class="card summary-card sales-summary">
-
-                <div class="card-body">
-
-                    <h6>
-                        <i class="bi bi-cash-stack me-2"></i>
-                        Total Sales
-                    </h6>
-
-                    <h2>
-                        Rs. {{ total_sales|floatformat:2 }}
-                    </h2>
-
-                </div>
-
+<!-- SUMMARY CARDS -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4 reveal">
+        <div class="stat-card stat-green tilt">
+            <div class="pop">
+                <p class="label">Total Sales</p>
+                <h3 class="value" data-count="{{ total_sales|stringformat:'.2f' }}" data-prefix="Rs. ">Rs. {{ total_sales|floatformat:2 }}</h3>
+                <span class="hint">{{ orders|length }} orders</span>
             </div>
-
+            <div class="stat-icon pop"><i class="bi bi-cash-stack"></i></div>
         </div>
-
-
-        <div class="col-md-4">
-
-            <div class="card summary-card quantity-summary">
-
-                <div class="card-body">
-
-                    <h6>
-                        <i class="bi bi-box-seam me-2"></i>
-                        Total Purchased Qty
-                    </h6>
-
-                    <h2>
-                        {{ total_purchased }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="col-md-4">
-
-            <div class="card summary-card purchase-summary">
-
-                <div class="card-body">
-
-                    <h6>
-                        <i class="bi bi-cart-check me-2"></i>
-                        Purchase Amount
-                    </h6>
-
-                    <h2>
-                        Rs. {{ total_purchase_amount|floatformat:2 }}
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
-
-
-    <!-- SALES REPORT -->
-    <div class="card report-card">
-
-        <div class="card-header sales-header">
-
-            <h5>
-                <i class="bi bi-receipt me-2"></i>
-                Sales Report
-            </h5>
-
-        </div>
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle report-table sales-table">
-
-                    <thead>
-                        <tr>
-                            <th class="col-id">#</th>
-                            <th class="col-customer">Customer</th>
-                            <th class="col-products">Products</th>
-                            <th class="col-qty">Total Qty</th>
-                            <th class="col-total">Total</th>
-                            <th class="col-date">Date</th>
-                            <th class="col-status">Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for order in orders %}
-
-                        <tr>
-
-                            <td>
-                                <strong>#{{ order.id }}</strong>
-                            </td>
-
-                            <td>
-                                <div class="customer-name">
-                                    <i class="bi bi-person-fill"></i>
-                                    {{ order.customer_name }}
-                                </div>
-                            </td>
-
-                            <td>
-
-                                <div class="products-list">
-
-                                    {% for item in order.items.all %}
-
-                                    <div class="product-box">
-
-                                        <div class="product-name">
-                                            <i class="bi bi-lightbulb-fill"></i>
-
-                                            <strong>
-                                                {{ item.product.name }}
-                                            </strong>
-                                        </div>
-
-                                        <div class="product-details">
-
-                                            <span class="category-badge">
-                                                {{ item.product.category }}
-                                            </span>
-
-                                            <span class="quantity-badge">
-                                                Qty: {{ item.quantity }} {{ item.product.unit }}
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-                                    {% empty %}
-
-                                    <span class="text-muted">
-                                        No products
-                                    </span>
-
-                                    {% endfor %}
-
-                                </div>
-
-                            </td>
-
-                            <td>
-                                <span class="total-qty-badge">
-                                    {{ order.total_quantity }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <strong class="total-price">
-                                    Rs. {{ order.total_price|floatformat:2 }}
-                                </strong>
-                            </td>
-
-                            <td>
-
-                                <div class="date-text">
-                                    {{ order.created_at|date:"d M Y" }}
-                                </div>
-
-                                <small class="time-text">
-                                    {{ order.created_at|date:"h:i A" }}
-                                </small>
-
-                            </td>
-
-                            <td>
-
-                                {% if order.status == "Pending" %}
-
-                                    <span class="status-badge status-pending">
-                                        <i class="bi bi-clock-history"></i>
-                                        Pending
-                                    </span>
-
-                                {% elif order.status == "Paid" %}
-
-                                    <span class="status-badge status-paid">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        Paid
-                                    </span>
-
-                                {% elif order.status == "Delivered" %}
-
-                                    <span class="status-badge status-delivered">
-                                        <i class="bi bi-truck"></i>
-                                        Delivered
-                                    </span>
-
-                                {% elif order.status == "Cancelled" %}
-
-                                    <span class="status-badge status-cancelled">
-                                        <i class="bi bi-x-circle-fill"></i>
-                                        Cancelled
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="status-badge status-other">
-                                        {{ order.status }}
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="7" class="empty-state">
-
-                                <i class="bi bi-inbox"></i>
-
-                                <h5>No Sales Found</h5>
-
-                                <p>
-                                    No sales orders have been created yet.
-                                </p>
-
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
+    <div class="col-md-4 reveal">
+        <div class="stat-card stat-blue tilt">
+            <div class="pop">
+                <p class="label">Total Purchased Qty</p>
+                <h3 class="value" data-count="{{ total_purchased }}">{{ total_purchased }}</h3>
+                <span class="hint">{{ purchases|length }} purchases</span>
             </div>
-
+            <div class="stat-icon pop"><i class="bi bi-box-seam"></i></div>
         </div>
-
     </div>
-
-
-    <!-- PURCHASE REPORT -->
-    <div class="card report-card">
-
-        <div class="card-header purchase-header">
-
-            <h5>
-                <i class="bi bi-cart-check-fill me-2"></i>
-                Purchase Report
-            </h5>
-
-        </div>
-
-        <div class="card-body">
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle report-table purchase-table">
-
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Supplier</th>
-                            <th>Product</th>
-                            <th>Qty</th>
-                            <th>Purchase Price</th>
-                            <th>Total</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for purchase in purchases %}
-
-                        <tr>
-
-                            <td>
-                                <strong>#{{ purchase.id }}</strong>
-                            </td>
-
-                            <td>
-                                <div class="supplier-name">
-                                    <i class="bi bi-truck"></i>
-                                    {{ purchase.supplier|default:"—" }}
-                                </div>
-                            </td>
-
-                            <td>
-
-                                <div class="purchase-product-box">
-
-                                    <div class="product-name">
-
-                                        <i class="bi bi-lightbulb-fill"></i>
-
-                                        <strong>
-                                            {{ purchase.product_name|default:"—" }}
-                                        </strong>
-
-                                    </div>
-
-                                </div>
-
-                            </td>
-
-                            <td>
-                                <span class="total-qty-badge">
-                                    {{ purchase.quantity }}
-                                </span>
-                            </td>
-
-                            <td>
-                                Rs. {{ purchase.purchase_price|floatformat:2 }}
-                            </td>
-
-                            <td>
-                                <strong class="total-price">
-                                    Rs. {{ purchase.total_amount|floatformat:2 }}
-                                </strong>
-                            </td>
-
-                            <td>
-                                <div class="date-text">
-                                    {{ purchase.date|date:"d M Y" }}
-                                </div>
-                            </td>
-
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="7" class="empty-state">
-
-                                <i class="bi bi-inbox"></i>
-
-                                <h5>No Purchases Found</h5>
-
-                                <p>
-                                    No purchase records have been created yet.
-                                </p>
-
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
+    <div class="col-md-4 reveal">
+        <div class="stat-card stat-orange tilt">
+            <div class="pop">
+                <p class="label">Purchase Amount</p>
+                <h3 class="value" data-count="{{ total_purchase_amount|stringformat:'.2f' }}" data-prefix="Rs. ">Rs. {{ total_purchase_amount|floatformat:2 }}</h3>
             </div>
-
+            <div class="stat-icon pop"><i class="bi bi-cart-check"></i></div>
         </div>
-
     </div>
+</div>
 
+<!-- SALES REPORT -->
+<div class="card reveal">
+    <div class="card-header">
+        <h5><i class="bi bi-receipt"></i> Sales Report</h5>
+        <input type="search" class="form-control form-control-sm" style="max-width:240px"
+               placeholder="Search sales..." data-table-filter="salesTable">
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table" id="salesTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Customer</th>
+                        <th>Products</th>
+                        <th>Total Qty</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><span class="pill pill-violet">#{{ order.id }}</span></td>
+                        <td>
+                            <span class="cell-title"><i class="bi bi-person-fill text-secondary me-1"></i>{{ order.customer_name }}</span>
+                        </td>
+                        <td>
+                            {% for item in order.items.all %}
+                            <div class="mb-1">
+                                <strong>{{ item.product.name }}</strong>
+                                <span class="pill pill-gray ms-1">{{ item.product.category }}</span>
+                                <span class="pill pill-blue ms-1">Qty: {{ item.quantity }} {{ item.product.unit }}</span>
+                            </div>
+                            {% empty %}
+                            <span class="text-secondary">No products</span>
+                            {% endfor %}
+                        </td>
+                        <td><span class="pill pill-blue">{{ order.total_quantity }}</span></td>
+                        <td><span class="money">Rs. {{ order.total_price|floatformat:2 }}</span></td>
+                        <td>
+                            <span class="cell-title">{{ order.created_at|date:"d M Y" }}</span>
+                            <span class="cell-sub">{{ order.created_at|date:"h:i A" }}</span>
+                        </td>
+                        <td>
+                            {% if order.status == "Pending" %}
+                                <span class="pill pill-amber"><i class="bi bi-clock-history"></i> Pending</span>
+                            {% elif order.status == "Paid" %}
+                                <span class="pill pill-green"><i class="bi bi-check-circle-fill"></i> Paid</span>
+                            {% elif order.status == "Delivered" %}
+                                <span class="pill pill-cyan"><i class="bi bi-truck"></i> Delivered</span>
+                            {% elif order.status == "Cancelled" %}
+                                <span class="pill pill-red"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+                            {% else %}
+                                <span class="pill pill-gray">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <h5>No Sales Found</h5>
+                            <p class="mb-0">No sales orders have been created yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- PURCHASE REPORT -->
+<div class="card reveal">
+    <div class="card-header">
+        <h5><i class="bi bi-cart-check-fill"></i> Purchase Report</h5>
+        <input type="search" class="form-control form-control-sm" style="max-width:240px"
+               placeholder="Search purchases..." data-table-filter="purchaseTable">
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table" id="purchaseTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Supplier</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Purchase Price</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for purchase in purchases %}
+                    <tr>
+                        <td><span class="pill pill-violet">#{{ purchase.id }}</span></td>
+                        <td><span class="cell-title"><i class="bi bi-truck text-secondary me-1"></i>{{ purchase.supplier|default:"—" }}</span></td>
+                        <td><strong>{{ purchase.product_name|default:"—" }}</strong></td>
+                        <td><span class="pill pill-blue">{{ purchase.quantity }}</span></td>
+                        <td>Rs. {{ purchase.purchase_price|floatformat:2 }}</td>
+                        <td><span class="money">Rs. {{ purchase.total_amount|floatformat:2 }}</span></td>
+                        <td><span class="cell-title">{{ purchase.date|date:"d M Y" }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <h5>No Purchases Found</h5>
+                            <p class="mb-0">No purchase records have been created yet.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 {% endblock %}

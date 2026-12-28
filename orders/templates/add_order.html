@@ -1,687 +1,269 @@
-
 {% extends "base.html" %}
+
+{% block title %}New Sale | Business Management System{% endblock %}
 
 {% block content %}
 
-<div class="container-fluid sale-container py-4">
-
-    <!-- PAGE HEADER -->
-    <div class="page-heading mb-4">
-        <div>
-            <h2><i class="bi bi-cash-stack"></i> New Sale</h2>
-            <p>Create a new sale by selecting customer and products.</p>
-        </div>
-        <span class="sale-badge">
-            <i class="bi bi-receipt"></i> Sales Management
-        </span>
+<div class="page-head reveal">
+    <div>
+        <h2>
+            <span class="head-icon"><i class="bi bi-cash-stack"></i></span>
+            New Sale
+        </h2>
+        <p>Pick a customer, tick the products, set quantity and price.</p>
     </div>
+    <div class="head-actions">
+        <a href="{% url 'orders:orders' %}" class="btn btn-ghost">
+            <i class="bi bi-receipt"></i> Orders
+        </a>
+    </div>
+</div>
 
-    <div class="card sale-card">
+<form method="post" id="saleForm">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
 
-        <div class="card-header sale-card-header">
-            <h5 class="mb-0">
-                <i class="bi bi-cart-plus"></i>
-                Create New Sale
-            </h5>
+    <!-- CUSTOMER -->
+    <div class="card reveal">
+        <div class="card-header">
+            <h5><i class="bi bi-person-fill"></i> Customer Information</h5>
         </div>
-
-        <div class="card-body p-4">
-
-            <form method="post">
-
-                {% csrf_token %}
-
-                {{ form.non_field_errors }}
-
-                <!-- CUSTOMER SECTION -->
-                <div class="section-heading">
-                    <i class="bi bi-person-fill"></i>
-                    Customer Information
-                </div>
-
-                <div class="mb-4">
-
-                    <label class="form-label">
-                        Select Customer
-                    </label>
-
-                    <select name="customer_id"
-                            id="customer_id"
-                            class="form-select">
-
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="customer_id">Select Customer</label>
+                    <select name="customer_id" id="customer_id" class="form-select">
                         <option value="">Walk-in Customer</option>
-
                         {% for customer in customers %}
                         <option value="{{ customer.id }}">
                             {{ customer.name }} — {{ customer.phone }}
                         </option>
                         {% endfor %}
-
                     </select>
-
-                    <div id="walkinNameBox" class="mt-3">
-
-                        <label class="form-label">
-                            Walk-in Customer Name
-                        </label>
-
-                        <input
-                            type="text"
-                            name="walkin_customer_name"
-                            class="form-control"
-                            placeholder="Enter customer name"
-                        >
-
-                    </div>
-
                 </div>
-
-                <!-- PRODUCTS SECTION -->
-                <div class="section-heading mt-4">
-                    <i class="bi bi-box-seam"></i>
-                    Product Selection
+                <div class="col-md-6" id="walkinNameBox">
+                    <label class="form-label" for="walkinName">Walk-in Customer Name</label>
+                    <input
+                        type="text"
+                        id="walkinName"
+                        name="walkin_customer_name"
+                        class="form-control"
+                        placeholder="Enter customer name (optional)"
+                    >
                 </div>
-
-                <div class="mb-4">
-
-                    <div class="products-header"
-                         onclick="toggleProducts()">
-
-                        <div>
-                            <strong>
-                                <i class="bi bi-list-check"></i>
-                                Select Products
-                            </strong>
-                            <small>Click to show available products</small>
-                        </div>
-
-                        <span id="productArrow" class="product-arrow">
-                            <i class="bi bi-chevron-down"></i>
-                        </span>
-
-                    </div>
-
-                    <div id="productsBox" class="products-box hidden">
-
-                        {% for product in products %}
-
-                        <!-- PRODUCT ROW -->
-                        <div class="product-select-row">
-
-                            <label class="product-check">
-
-                                <input
-                                    type="checkbox"
-                                    class="product-checkbox"
-                                    data-id="{{ product.id }}"
-                                    onchange="toggleProduct('{{ product.id }}')"
-                                >
-
-                                <span class="product-icon">
-                                    <i class="bi bi-box-seam"></i>
-                                </span>
-
-                                <strong>{{ product.name }}</strong>
-
-                                <small>
-                                    <i class="bi bi-box"></i>
-                                    Stock: {{ product.stock }} {{ product.unit }}
-                                </small>
-
-                            </label>
-
-                        </div>
-
-                        <!-- SELECTED PRODUCT DETAILS -->
-                        <div id="selectedProduct_{{ product.id }}"
-                             class="selected-product-box hidden">
-
-                            <div class="selected-product-title">
-
-                                <i class="bi bi-check-circle-fill"></i>
-
-                                <strong>{{ product.name }}</strong>
-
-                            </div>
-
-                            <div class="stock-text">
-                                <i class="bi bi-box-seam"></i>
-                                Available Stock:
-                                {{ product.stock }} {{ product.unit }}
-                            </div>
-
-                            <div class="product-inputs">
-
-                                <!-- QUANTITY -->
-                                <div class="input-group-box">
-
-                                    <label>
-                                        <i class="bi bi-123"></i>
-                                        Quantity
-                                    </label>
-
-                                    <div class="input-with-label">
-
-                                        <input
-                                            type="number"
-                                            name="quantity_{{ product.id }}"
-                                            class="form-control"
-                                            min="0"
-                                            max="{{ product.stock }}"
-                                            value="0"
-                                            placeholder="0"
-                                        >
-
-                                        <span>{{ product.unit }}</span>
-
-                                    </div>
-
-                                </div>
-
-                                <!-- SALE PRICE -->
-                                <div class="input-group-box">
-
-                                    <label>
-                                        <i class="bi bi-currency-rupee"></i>
-                                        Sale Price
-                                    </label>
-
-                                    <div class="input-with-label">
-
-                                        <span class="rs">Rs.</span>
-
-                                        <input
-                                            type="number"
-                                            name="sale_price_{{ product.id }}"
-                                            class="form-control"
-                                            min="0"
-                                            step="0.01"
-                                            value="0.00"
-                                            placeholder="0.00"
-                                        >
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        {% empty %}
-
-                        <div class="empty-products">
-                            <i class="bi bi-exclamation-circle"></i>
-                            <p>No products found.</p>
-                        </div>
-
-                        {% endfor %}
-
-                    </div>
-
-                </div>
-
-                <!-- ACTION BUTTONS -->
-                <div class="form-actions">
-
-                    <button type="submit" class="btn btn-save">
-                        <i class="bi bi-floppy"></i>
-                        Save Complete Order
-                    </button>
-
-                    <a href="{% url 'orders:orders' %}"
-                       class="btn btn-back">
-                        <i class="bi bi-receipt"></i>
-                        Orders
-                    </a>
-
-                </div>
-
-            </form>
-
+            </div>
         </div>
     </div>
 
-</div>
-
-
-<style>
-
-/* MAIN */
-.sale-container {
-    color: #f1f5f9;
-}
-
-.page-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.page-heading h2 {
-    font-size: 26px;
-    font-weight: 700;
-    margin-bottom: 5px;
-    color: #f8fafc;
-}
-
-.page-heading h2 i {
-    color: #22c55e;
-}
-
-.page-heading p {
-    color: #94a3b8;
-    margin: 0;
-    font-size: 14px;
-}
-
-.sale-badge {
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #22c55e;
-    padding: 9px 15px;
-    border-radius: 10px;
-    font-size: 13px;
-}
-
-/* CARD */
-.sale-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-}
-
-.sale-card-header {
-    background: linear-gradient(135deg, #172554, #1e40af);
-    color: white;
-    padding: 17px 22px;
-    border-bottom: 1px solid #334155;
-}
-
-.sale-card-header h5 {
-    font-weight: 600;
-}
-
-.sale-card-header i {
-    color: #4ade80;
-    margin-right: 8px;
-}
-
-/* SECTION */
-.section-heading {
-    color: #4ade80;
-    font-size: 16px;
-    font-weight: 700;
-    padding-bottom: 12px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid #334155;
-}
-
-.section-heading i {
-    margin-right: 7px;
-}
-
-/* FORM */
-.form-label {
-    color: #e2e8f0;
-    font-weight: 600;
-    margin-bottom: 8px;
-}
-
-.form-control,
-.form-select {
-    background: #0f172a;
-    border: 1px solid #475569;
-    color: #f8fafc;
-    border-radius: 9px;
-    padding: 11px 13px;
-}
-
-.form-control:focus,
-.form-select:focus {
-    background: #0f172a;
-    color: white;
-    border-color: #22c55e;
-    box-shadow: 0 0 0 3px rgba(34,197,94,0.12);
-}
-
-.form-select option {
-    background: #1e293b;
-    color: white;
-}
-
-.form-control::placeholder {
-    color: #64748b;
-}
-
-/* PRODUCTS HEADER */
-.products-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 18px;
-    border: 1px solid #475569;
-    border-radius: 12px;
-    cursor: pointer;
-    background: #172554;
-    color: #f8fafc;
-    transition: 0.3s;
-}
-
-.products-header:hover {
-    background: #1e3a8a;
-    border-color: #3b82f6;
-}
-
-.products-header strong {
-    display: block;
-    font-size: 15px;
-}
-
-.products-header strong i {
-    color: #4ade80;
-    margin-right: 7px;
-}
-
-.products-header small {
-    display: block;
-    color: #94a3b8;
-    margin-top: 4px;
-}
-
-.product-arrow {
-    font-size: 20px;
-    color: #4ade80;
-}
-
-/* PRODUCTS BOX */
-.products-box {
-    margin-top: 10px;
-    border: 1px solid #334155;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #0f172a;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* PRODUCT ROW */
-.product-select-row {
-    padding: 15px 18px;
-    border-bottom: 1px solid #334155;
-    transition: 0.2s;
-}
-
-.product-select-row:hover {
-    background: #1e293b;
-}
-
-.product-check {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    width: 100%;
-    color: #f1f5f9;
-}
-
-.product-checkbox {
-    width: 19px;
-    height: 19px;
-    accent-color: #22c55e;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.product-icon {
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #1e3a8a;
-    color: #60a5fa;
-    border-radius: 9px;
-    font-size: 18px;
-}
-
-.product-check strong {
-    font-size: 14px;
-}
-
-.product-check small {
-    margin-left: auto;
-    color: #94a3b8;
-    font-size: 12px;
-}
-
-/* SELECTED PRODUCT */
-.selected-product-box {
-    margin: 12px 15px 16px;
-    padding: 18px;
-    border: 1px solid #16a34a;
-    border-left: 4px solid #22c55e;
-    border-radius: 12px;
-    background: #142b27;
-}
-
-.selected-product-title {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: #4ade80;
-    font-size: 16px;
-}
-
-.stock-text {
-    margin-top: 8px;
-    color: #94a3b8;
-    font-size: 13px;
-}
-
-/* INPUTS */
-.product-inputs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    margin-top: 18px;
-}
-
-.input-group-box label {
-    display: block;
-    font-weight: 600;
-    color: #cbd5e1;
-    margin-bottom: 8px;
-    font-size: 13px;
-}
-
-.input-group-box label i {
-    color: #4ade80;
-    margin-right: 5px;
-}
-
-.input-with-label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.input-with-label input {
-    text-align: center;
-    font-weight: 600;
-}
-
-.input-with-label span {
-    font-weight: 700;
-    white-space: nowrap;
-    color: #cbd5e1;
-}
-
-.rs {
-    color: #4ade80 !important;
-}
-
-/* EMPTY */
-.empty-products {
-    text-align: center;
-    padding: 35px 15px;
-    color: #fbbf24;
-}
-
-.empty-products i {
-    font-size: 30px;
-}
-
-.empty-products p {
-    margin: 8px 0 0;
-    color: #94a3b8;
-}
-
-/* BUTTONS */
-.form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 20px;
-    border-top: 1px solid #334155;
-}
-
-.btn-save {
-    background: linear-gradient(135deg, #16a34a, #22c55e);
-    color: white;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 9px;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.btn-save:hover {
-    background: linear-gradient(135deg, #15803d, #16a34a);
-    color: white;
-    transform: translateY(-2px);
-}
-
-.btn-back {
-    background: #334155;
-    color: #f8fafc;
-    border: 1px solid #475569;
-    padding: 11px 22px;
-    border-radius: 9px;
-    font-weight: 600;
-}
-
-.btn-back:hover {
-    background: #475569;
-    color: white;
-}
-
-/* DJANGO ERRORS */
-.errorlist {
-    color: #fca5a5;
-    font-size: 13px;
-    padding-left: 20px;
-}
-
-/* MOBILE */
-@media (max-width: 700px) {
-
-    .page-heading h2 {
-        font-size: 22px;
-    }
-
-    .product-check {
-        flex-wrap: wrap;
-    }
-
-    .product-check small {
-        width: 100%;
-        margin-left: 30px;
-    }
-
-    .product-inputs {
-        grid-template-columns: 1fr;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .form-actions .btn {
-        width: 100%;
-    }
-
-    .sale-card .card-body {
-        padding: 18px !important;
-    }
-
-}
-
-</style>
-
-
+    <!-- PRODUCTS -->
+    <div class="card reveal">
+        <div class="card-header">
+            <h5><i class="bi bi-box-seam"></i> Product Selection</h5>
+            <span class="pill pill-blue" id="selectedCount">0 selected</span>
+        </div>
+        <div class="card-body">
+
+            {% if products %}
+            <input type="search" class="form-control picker-search" id="productSearch"
+                   placeholder="Search products...">
+            {% endif %}
+
+            <div class="product-picker">
+                {% for product in products %}
+                <div class="pick-card {% if product.stock <= 0 %}out{% endif %}"
+                     data-name="{{ product.name|lower }} {{ product.category|lower }} {{ product.sku|lower }}">
+
+                    <label class="pick-top">
+                        <input
+                            type="checkbox"
+                            class="product-checkbox"
+                            data-id="{{ product.id }}"
+                            {% if product.stock <= 0 %}disabled{% endif %}
+                        >
+                        <span class="pick-icon">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="">
+                            {% else %}
+                                <i class="bi bi-box-seam"></i>
+                            {% endif %}
+                        </span>
+                        <span>
+                            <span class="cell-title">{{ product.name }}</span>
+                            <span class="cell-sub">
+                                Stock: {{ product.stock }} {{ product.unit }}
+                                · Rs. {{ product.sale_price }}
+                            </span>
+                        </span>
+                    </label>
+
+                    <div class="pick-fields">
+                        <div>
+                            <label>Quantity</label>
+                            <div class="input-affix">
+                                <input
+                                    type="number"
+                                    name="quantity_{{ product.id }}"
+                                    class="form-control qty-input"
+                                    min="1"
+                                    max="{{ product.stock }}"
+                                    value="1"
+                                    disabled
+                                >
+                                <span>{{ product.unit }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Sale Price</label>
+                            <div class="input-affix">
+                                <span>Rs.</span>
+                                <input
+                                    type="number"
+                                    name="sale_price_{{ product.id }}"
+                                    class="form-control price-input"
+                                    min="0"
+                                    step="0.01"
+                                    value="{{ product.sale_price|stringformat:'.2f' }}"
+                                    disabled
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pick-line">
+                        Line total: <strong class="money line-total">Rs. 0.00</strong>
+                    </div>
+
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <p class="mb-2">No products found.</p>
+                    <a href="{% url 'add_product' %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-plus-lg"></i> Add Product
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="order-summary">
+        <div>
+            <small class="text-secondary d-block">Order total</small>
+            <span class="total" id="grandTotal">Rs. 0.00</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'orders:orders' %}" class="btn btn-secondary">
+                <i class="bi bi-x-lg"></i> Cancel
+            </a>
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="bi bi-floppy"></i> Save Complete Order
+            </button>
+        </div>
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block scripts %}
 <script>
-
-/* WALK-IN CUSTOMER */
 document.addEventListener("DOMContentLoaded", function () {
 
-    const customerSelect = document.getElementById("customer_id");
-    const walkinBox = document.getElementById("walkinNameBox");
+    /* Walk-in name only when no saved customer is chosen */
+    var customerSelect = document.getElementById("customer_id");
+    var walkinBox = document.getElementById("walkinNameBox");
 
     function toggleWalkinName() {
-        walkinBox.style.display =
-            customerSelect.value === "" ? "block" : "none";
+        walkinBox.style.display = customerSelect.value === "" ? "" : "none";
     }
 
     customerSelect.addEventListener("change", toggleWalkinName);
-
     toggleWalkinName();
 
+    /* Product cards */
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".pick-card"));
+    var grandTotal = document.getElementById("grandTotal");
+    var selectedCount = document.getElementById("selectedCount");
+
+    function money(n) {
+        return "Rs. " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function recalc() {
+        var total = 0;
+        var count = 0;
+        cards.forEach(function (card) {
+            var box = card.querySelector(".product-checkbox");
+            if (!box || !box.checked) {
+                return;
+            }
+            var qty = parseFloat(card.querySelector(".qty-input").value) || 0;
+            var price = parseFloat(card.querySelector(".price-input").value) || 0;
+            var line = qty * price;
+            card.querySelector(".line-total").textContent = money(line);
+            total += line;
+            count += 1;
+        });
+        grandTotal.textContent = money(total);
+        selectedCount.textContent = count + " selected";
+    }
+
+    cards.forEach(function (card) {
+        var box = card.querySelector(".product-checkbox");
+        if (!box) {
+            return;
+        }
+        var inputs = card.querySelectorAll(".qty-input, .price-input");
+
+        /* Unticked products send nothing, so they are never added by mistake */
+        box.addEventListener("change", function () {
+            card.classList.toggle("selected", box.checked);
+            inputs.forEach(function (input) {
+                input.disabled = !box.checked;
+            });
+            if (box.checked) {
+                card.querySelector(".qty-input").focus();
+            }
+            recalc();
+        });
+
+        inputs.forEach(function (input) {
+            input.addEventListener("input", recalc);
+        });
+
+        /* Keep state right if the browser restored a ticked box */
+        card.classList.toggle("selected", box.checked);
+        inputs.forEach(function (input) {
+            input.disabled = !box.checked;
+        });
+    });
+
+    /* Search */
+    var search = document.getElementById("productSearch");
+    if (search) {
+        search.addEventListener("input", function () {
+            var q = search.value.trim().toLowerCase();
+            cards.forEach(function (card) {
+                card.style.display = (card.getAttribute("data-name") || "").indexOf(q) === -1 ? "none" : "";
+            });
+        });
+    }
+
+    /* Block saving with no product ticked */
+    document.getElementById("saleForm").addEventListener("submit", function (e) {
+        var any = cards.some(function (card) {
+            var box = card.querySelector(".product-checkbox");
+            return box && box.checked;
+        });
+        if (!any) {
+            e.preventDefault();
+            alert("Please select at least one product.");
+        }
+    });
+
+    recalc();
 });
-
-
-/* OPEN / CLOSE PRODUCTS */
-function toggleProducts() {
-
-    const box = document.getElementById("productsBox");
-    const arrow = document.getElementById("productArrow");
-
-    box.classList.toggle("hidden");
-
-    if (box.classList.contains("hidden")) {
-        arrow.innerHTML = '<i class="bi bi-chevron-down"></i>';
-    } else {
-        arrow.innerHTML = '<i class="bi bi-chevron-up"></i>';
-    }
-
-}
-
-
-/* SELECT PRODUCT */
-function toggleProduct(productId) {
-
-    const checkbox = document.querySelector(
-        '.product-checkbox[data-id="' + productId + '"]'
-    );
-
-    const box = document.getElementById(
-        "selectedProduct_" + productId
-    );
-
-    if (checkbox.checked) {
-        box.classList.remove("hidden");
-    } else {
-        box.classList.add("hidden");
-    }
-
-}
-
 </script>
-
 {% endblock %}

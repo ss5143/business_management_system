@@ -1,0 +1,43 @@
+BUSINESS MANAGEMENT SYSTEM - 3D DESIGN + BUG FIX UPDATE (Dec 28, 2026)
+=====================================================================
+
+DESIGN (har page)
+- Naya dark "3D glass" theme: chalta hua 3D background (orbs, grid floor, ghoomte cubes),
+  ghoomta 3D logo, gehrai wale cards, mouse par tilt hone wale stat cards, 3D press buttons,
+  hover par uthti table rows, toast messages, aur page khulne par smooth animation.
+- Mobile par sidebar ab menu button (☰) se khulta/band hota hai.
+- Customers / Suppliers pages ab baqi app ki tarah sidebar ke saath khulte hain.
+- New Sale page: product cards, sale price khud bhar jati hai, live order total, search.
+- Invoice: 3D "paper" look, print par sirf invoice print hota hai, Download PDF button.
+- Login / Sign up: naya 3D page (ghoomta cube).
+
+BUGS JO THEEK KIYE
+1. Dashboard ka product Delete button kuch delete nahi karta tha (GET link tha). Ab theek.
+2. Aisa product delete karne par jo kisi order mein ho, error page (500) aata tha. Ab message aata hai.
+3. Success/error messages (jaise "stock kam hai") sirf Payment page par nazar aate the.
+   Ab har page par toast ki shakal mein aate hain.
+4. Payment wale order ko delete karne par error page (500) aata tha. Ab saaf message aata hai.
+5. New Sale: product untick karne ke baad bhi uski quantity save ho jati thi. Ab sirf ticked products.
+6. Order edit karte waqt total, mili hui payment se kam ho sakta tha. Ab rok diya.
+7. Order edit "Add Product": sale price 0.00 se bharti thi, ab product ki apni price.
+8. Poori payment milne par order ab khud "Paid" ho jata hai. Payment ke saath note bhi save hota hai.
+9. Login: khali fields par galat page khulta tha; "next" link ab sirf apni site par jata hai.
+10. Company settings ka Back/next link ab mehfooz (bahar ki site ya javascript: link nahi chalega);
+    logo sirf asli image file accept hoti hai.
+11. Dashboard "Purchased" column hamesha khali tha. Ab purchase ke product name se ginta hai.
+12. Dashboard aur Reports bohat zyada database queries chalate the (har product par 3). Ab tez.
+13. settings.py: DEBUG ab DJANGO_DEBUG se chalta hai (local par pehle ki tarah True,
+    Render par render.yaml wala False lag jayega). WhiteNoise middleware sahi jagah par.
+
+KOI MIGRATION NAHI
+- Database (models) mein koi tabdeeli nahi. db.sqlite3 aur media is zip mein shamil NAHI,
+  taa ke aapka data overwrite na ho. Apna db.sqlite3 aur media folder rakhein.
+
+APPLY KARNE KA TAREEQA (Windows)
+1. Pehle backup: apna poora project folder (khaas kar db.sqlite3 aur media) copy kar lein.
+2. changed-files zip extract karke files apne project folder mein paste karein (Replace).
+3. PowerShell project folder mein:
+       python manage.py check
+       python manage.py collectstatic --noinput
+       python manage.py test
+4. python manage.py runserver chala kar browser mein Ctrl+F5 (hard refresh) karein.

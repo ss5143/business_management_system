@@ -1,206 +1,181 @@
-
 {% extends "base.html" %}
+
+{% block title %}Dashboard | Business Management System{% endblock %}
 
 {% block content %}
 
-
-<div class="container-fluid dashboard-page">
-
 <!-- =========================
-     DASHBOARD TITLE
+     PAGE HEADER
 ========================== -->
 
-<div class="d-flex justify-content-between align-items-center mb-4 dashboard-title">
-
+<div class="page-head reveal">
     <div>
         <h2>
-            <i class="bi bi-speedometer2 text-success me-2"></i>
-            Business Management Dashboard
+            <span class="head-icon"><i class="bi bi-speedometer2"></i></span>
+            Business Dashboard
         </h2>
-
-        <p class="mb-0" style="color: #f7f1ef !important;">
-            Welcome to your Business Management System ERP
-        </p>
+        <p>Your sales, stock and purchases at a glance.</p>
     </div>
 
-    <div class="dashboard-actions">
-
-        <a href="{% url 'add_product' %}"
-           class="btn btn-success top-action-btn">
-            <i class="bi bi-plus-circle me-1"></i>
-            Add Product
+    <div class="head-actions">
+        <a href="{% url 'add_product' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Product
         </a>
-
-        <a href="{% url 'orders:add_order' %}"
-           class="btn btn-warning top-action-btn">
-            <i class="bi bi-cart-plus me-1"></i>
-            New Sale
+        <a href="{% url 'orders:add_order' %}" class="btn btn-warning">
+            <i class="bi bi-cart-plus"></i> New Sale
         </a>
-
-        <a href="{% url 'add_purchase' %}"
-           class="btn btn-info top-action-btn">
-            <i class="bi bi-bag-plus me-1"></i>
-            Add Purchase
+        <a href="{% url 'add_purchase' %}" class="btn btn-info">
+            <i class="bi bi-bag-plus"></i> Add Purchase
         </a>
-
     </div>
-
 </div>
 
 <!-- =========================
      TODAY'S BUSINESS
 ========================== -->
 
-<h5 class="mb-3">
-    <i class="bi bi-calendar-check text-success me-2"></i>
+<h5 class="section-title reveal">
+    <i class="bi bi-calendar-check"></i>
     Today's Business
 </h5>
 
 <div class="row g-4 mb-4">
 
-    <!-- Sold Today -->
-
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-box products-box">
-
-            <div>
-                <h6>
-                    <i class="bi bi-lightbulb me-1"></i>
-                    Products Sold Today
-                </h6>
-
-                <h2>{{ today_sold }}</h2>
-
-                <small>Units Sold</small>
+    <div class="col-xl-3 col-md-6 reveal">
+        <div class="stat-card stat-blue tilt">
+            <div class="pop">
+                <p class="label">Sold Today</p>
+                <h3 class="value" data-count="{{ today_sold }}">{{ today_sold }}</h3>
+                <span class="hint">Units sold</span>
             </div>
-
-            <div class="dashboard-icon">
-                <i class="bi bi-lightbulb-fill"></i>
-            </div>
-
+            <div class="stat-icon pop"><i class="bi bi-box-seam-fill"></i></div>
         </div>
     </div>
 
-    <!-- Sales Today -->
-
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-box sales-box">
-
-            <div>
-                <h6>
-                    <i class="bi bi-cash-stack me-1"></i>
-                    Sales Today
-                </h6>
-
-                <h2>Rs. {{ today_sales }}</h2>
-
-                <small>Today's Revenue</small>
+    <div class="col-xl-3 col-md-6 reveal">
+        <div class="stat-card stat-green tilt">
+            <div class="pop">
+                <p class="label">Sales Today</p>
+                <h3 class="value" data-count="{{ today_sales|stringformat:'.2f' }}" data-prefix="Rs. ">Rs. {{ today_sales|floatformat:2 }}</h3>
+                <span class="hint">Today's revenue</span>
             </div>
-
-            <div class="dashboard-icon">
-                <i class="bi bi-currency-rupee"></i>
-            </div>
-
+            <div class="stat-icon pop"><i class="bi bi-cash-stack"></i></div>
         </div>
     </div>
 
-    <!-- Orders Today -->
-
-    <div class="col-lg-4 col-md-6">
-        <div class="dashboard-box purchase-box">
-
-            <div>
-                <h6>
-                    <i class="bi bi-receipt me-1"></i>
-                    Orders Today
-                </h6>
-
-                <h2>{{ today_orders_count }}</h2>
-
-                <small>Total Orders</small>
+    <div class="col-xl-3 col-md-6 reveal">
+        <div class="stat-card stat-orange tilt">
+            <div class="pop">
+                <p class="label">Orders Today</p>
+                <h3 class="value" data-count="{{ today_orders_count }}">{{ today_orders_count }}</h3>
+                <span class="hint">Total orders</span>
             </div>
+            <div class="stat-icon pop"><i class="bi bi-receipt-cutoff"></i></div>
+        </div>
+    </div>
 
-            <div class="dashboard-icon">
-                <i class="bi bi-receipt-cutoff"></i>
+    <div class="col-xl-3 col-md-6 reveal">
+        <div class="stat-card stat-violet tilt">
+            <div class="pop">
+                <p class="label">Profit Today</p>
+                <h3 class="value" data-count="{{ today_profit|stringformat:'.2f' }}" data-prefix="Rs. ">Rs. {{ today_profit|floatformat:2 }}</h3>
+                <span class="hint">Sale price minus purchase price</span>
             </div>
-
+            <div class="stat-icon pop"><i class="bi bi-graph-up-arrow"></i></div>
         </div>
     </div>
 
 </div>
 
 <!-- =========================
-     TODAY PURCHASE / STOCK
+     TODAY PURCHASE / STOCK / OVERALL
 ========================== -->
 
 <div class="row g-4 mb-4">
 
-    <!-- Today's Purchases -->
-
-    <div class="col-md-6">
-
-        <div class="card today-card h-100">
-
-            <div class="card-body">
-
-                <h5>
-                    <i class="bi bi-bag-check text-success me-2"></i>
-                    Today's Purchases
-                </h5>
-
-                <div class="row mt-3">
-
-                    <div class="col-6">
-                        <small style="color: #ffffff; font-weight: 600;">
-                            Products Purchased
-                        </small>
-
-                        <h3>{{ today_purchased }}</h3>
-                    </div>
-
-                    <div class="col-6">
-                        <small style="color: #ffffff; font-weight: 600;">
-                            Purchase Amount
-                        </small>
-
-                        <h3>Rs. {{ today_purchase_amount }}</h3>
-                    </div>
-
-                </div>
-
+    <div class="col-lg-4 reveal">
+        <div class="card h-100 tilt" data-tilt="5">
+            <div class="card-header">
+                <h5><i class="bi bi-bag-check"></i> Today's Purchases</h5>
             </div>
-
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Purchased</small>
+                            <strong>{{ today_purchased }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Amount</small>
+                            <strong>Rs. {{ today_purchase_amount|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
 
-    <!-- Current Stock -->
-
-    <div class="col-md-6">
-
-        <div class="card today-card h-100">
-
-            <div class="card-body">
-
-                <h5>
-                    <i class="bi bi-boxes text-info me-2"></i>
-                    Current Stock
-                </h5>
-
-                <div class="d-flex justify-content-between align-items-center mt-3">
-
-                    <h2>{{ total_stock }}</h2>
-
-                    <span class="badge bg-success fs-6">
-                        Available
-                    </span>
-
-                </div>
-
+    <div class="col-lg-4 reveal">
+        <div class="card h-100 tilt" data-tilt="5">
+            <div class="card-header">
+                <h5><i class="bi bi-boxes"></i> Current Stock</h5>
+                <span class="pill pill-green"><i class="bi bi-check2-circle"></i> Available</span>
             </div>
-
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Units in stock</small>
+                            <strong>{{ total_stock }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Products</small>
+                            <strong>{{ total_products }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
 
+    <div class="col-lg-4 reveal">
+        <div class="card h-100 tilt" data-tilt="5">
+            <div class="card-header">
+                <h5><i class="bi bi-trophy"></i> All Time</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Total sales</small>
+                            <strong class="money">Rs. {{ sales_amount|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Total profit</small>
+                            <strong>Rs. {{ profit|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Units sold</small>
+                            <strong>{{ total_sold }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="metric">
+                            <small>Purchase amount</small>
+                            <strong>Rs. {{ purchase_amount|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 </div>
@@ -210,106 +185,105 @@
 ========================== -->
 
 {% if low_stock %}
+<div class="alert low-stock-alert mb-4 reveal">
+    <div class="alert-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    <div>
+        <h5 class="mb-0">Low Stock Alert</h5>
+        <ul>
+            {% for product in low_stock %}
+            <li>
+                <span class="pill {% if product.stock <= 0 %}pill-red{% else %}pill-amber{% endif %}">
+                    {{ product.name }} — {{ product.stock }} {{ product.unit }} left
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
 
-<div class="alert low-stock-alert shadow-sm mb-4">
+<!-- =========================
+     CHARTS
+========================== -->
 
-    <h5>
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        Low Stock Alert
-    </h5>
+<div class="row g-4 mb-2">
 
-    <ul class="mb-0">
+    <div class="col-lg-8 reveal">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-graph-up-arrow"></i> Monthly Sales</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-wrapper">
+                    <canvas id="monthlySalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        {% for product in low_stock %}
-
-        <li>
-            <strong>{{ product.name }}</strong>
-            — {{ product.stock }} units left
-        </li>
-
-        {% endfor %}
-
-    </ul>
+    <div class="col-lg-4 reveal">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-pie-chart"></i> Stock Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="stock-chart-wrapper">
+                    <canvas id="stockChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
-
-{% endif %}
 
 <!-- =========================
      TODAY PRODUCT SALES
 ========================== -->
 
-<div class="card chart-card mb-4">
+<div class="card reveal">
 
     <div class="card-header">
-        <i class="bi bi-calendar2-check text-success me-2"></i>
-        Today's Product Sales
+        <h5><i class="bi bi-calendar2-check"></i> Today's Product Sales</h5>
     </div>
 
     <div class="card-body">
-
         <div class="table-responsive">
-
             <table class="table">
-
                 <thead>
                     <tr>
                         <th>Product</th>
                         <th>Unit</th>
                         <th>Sold Today</th>
                         <th>Sales Today</th>
+                        <th>Profit Today</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for item in today_product_sales %}
-
                     <tr>
-
-                        <td>
-                            <strong>{{ item.product.name }}</strong>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                {{ item.product.unit }}
-                            </span>
-                        </td>
-
+                        <td><span class="cell-title">{{ item.product.name }}</span></td>
+                        <td><span class="pill pill-amber">{{ item.product.unit }}</span></td>
                         <td>
                             {% if item.sold > 0 %}
-                                <span class="badge bg-success">
-                                    {{ item.sold }}
-                                </span>
+                                <span class="pill pill-green">{{ item.sold }}</span>
                             {% else %}
-                                <span class="badge bg-secondary">0</span>
+                                <span class="pill pill-gray">0</span>
                             {% endif %}
                         </td>
-
-                        <td>
-                            <strong>Rs. {{ item.sales }}</strong>
-                        </td>
-
+                        <td><span class="money">Rs. {{ item.sales|floatformat:2 }}</span></td>
+                        <td>Rs. {{ item.profit|floatformat:2 }}</td>
                     </tr>
-
                     {% empty %}
-
                     <tr>
-                        <td colspan="4" class="text-center py-4 text-muted">
-                            <i class="bi bi-inbox me-2"></i>
-                            No Sales Today
+                        <td colspan="5" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            No sales today
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
 
 </div>
@@ -318,19 +292,15 @@
      PRODUCT WISE BUSINESS
 ========================== -->
 
-<div class="card chart-card mb-4">
+<div class="card reveal">
 
     <div class="card-header">
-        <i class="bi bi-bar-chart-line text-success me-2"></i>
-        Product Wise Business
+        <h5><i class="bi bi-bar-chart-line"></i> Product Wise Business</h5>
     </div>
 
     <div class="card-body">
-
         <div class="table-responsive">
-
             <table class="table">
-
                 <thead>
                     <tr>
                         <th>Product</th>
@@ -338,82 +308,40 @@
                         <th>Sold</th>
                         <th>Purchased</th>
                         <th>Sales Amount</th>
+                        <th>Profit</th>
                         <th>Current Stock</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for item in product_sales %}
-
                     <tr>
-
+                        <td><span class="cell-title">{{ item.product.name }}</span></td>
+                        <td><span class="pill pill-amber">{{ item.product.unit }}</span></td>
+                        <td><span class="pill pill-green">{{ item.sold }}</span></td>
+                        <td><span class="pill pill-blue">{{ item.purchased }}</span></td>
+                        <td><span class="money">Rs. {{ item.sales|floatformat:2 }}</span></td>
+                        <td>Rs. {{ item.profit|floatformat:2 }}</td>
                         <td>
-                            <strong>{{ item.product.name }}</strong>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                {{ item.product.unit }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-success">
-                                {{ item.sold }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <span class="badge bg-primary">
-                                {{ item.purchased }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <strong>Rs. {{ item.sales }}</strong>
-                        </td>
-
-                        <td>
-
                             {% if item.stock <= 0 %}
-
                                 <span class="stock-zero">Out</span>
-
                             {% elif item.stock < 10 %}
-
-                                <span class="stock-low">
-                                    {{ item.stock }}
-                                </span>
-
+                                <span class="stock-low">{{ item.stock }}</span>
                             {% else %}
-
-                                <span class="stock-high">
-                                    {{ item.stock }}
-                                </span>
-
+                                <span class="stock-high">{{ item.stock }}</span>
                             {% endif %}
-
                         </td>
-
                     </tr>
-
                     {% empty %}
-
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">
-                            No Sales Data Found
+                        <td colspan="7" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            No sales data found
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
 
 </div>
@@ -422,54 +350,40 @@
      PRODUCT LIST
 ========================== -->
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+<div class="card reveal" id="products">
 
-    <h3 class="mb-0">
-        <i class="bi bi-box-seam text-success me-2"></i>
-        Product List
-    </h3>
+    <div class="card-header">
+        <h5><i class="bi bi-box-seam"></i> Product List</h5>
 
-    <a href="{% url 'export_products_excel' %}"
-       class="btn btn-success">
-        <i class="bi bi-file-earmark-excel me-1"></i>
-        Export Excel
-    </a>
-
-</div>
-
-<!-- SEARCH -->
-
-<form method="GET" class="mb-3 dashboard-search">
-
-    <div class="input-group">
-
-        <input
-            type="text"
-            name="search"
-            class="form-control"
-            placeholder="Search Product..."
-            value="{{ request.GET.search }}"
-        >
-
-        <button class="btn btn-success">
-            <i class="bi bi-search me-1"></i>
-            Search
-        </button>
-
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'add_product' %}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg"></i> Add
+            </a>
+            <a href="{% url 'export_products_excel' %}" class="btn btn-success btn-sm">
+                <i class="bi bi-file-earmark-excel"></i> Export Excel
+            </a>
+        </div>
     </div>
 
-</form>
+    <div class="card-body">
 
-<!-- PRODUCT TABLE -->
-
-<div class="card chart-card mb-4">
-
-    <div class="card-body p-0">
+        <form method="GET" action="#products" class="mb-3">
+            <div class="input-group">
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search by name, category or SKU..."
+                    value="{{ request.GET.search }}"
+                >
+                <button class="btn btn-success" type="submit">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
 
         <div class="table-responsive">
-
-            <table class="table mb-0">
-
+            <table class="table">
                 <thead>
                     <tr>
                         <th>Image</th>
@@ -482,136 +396,82 @@
                         <th>Action</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for product in products %}
-
                     <tr>
-
-                        <!-- IMAGE -->
-
                         <td>
-
                             {% if product.image %}
-
-                                <img
-                                    src="{{ product.image.url }}"
-                                    class="product-img"
-                                    alt="{{ product.name }}"
-                                >
-
+                                <img src="{{ product.image.url }}" class="thumb" alt="{{ product.name }}">
                             {% else %}
-
-                                <span class="text-muted">
-                                    <i class="bi bi-image me-1"></i>
-                                    No Image
-                                </span>
-
+                                <span class="thumb-empty"><i class="bi bi-image"></i></span>
                             {% endif %}
-
                         </td>
-
-                        <!-- PRODUCT -->
-
                         <td>
-                            <strong>{{ product.name }}</strong>
+                            <span class="cell-title">{{ product.name }}</span>
+                            {% if product.sku %}<span class="cell-sub">SKU: {{ product.sku }}</span>{% endif %}
                         </td>
-
-                        <!-- CATEGORY -->
-
                         <td>{{ product.category }}</td>
-
-                        <!-- UNIT -->
-
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                {{ product.unit }}
-                            </span>
-                        </td>
-
-                        <!-- PURCHASE PRICE -->
-
+                        <td><span class="pill pill-amber">{{ product.unit }}</span></td>
                         <td>Rs. {{ product.purchase_price }}</td>
-
-                        <!-- SALE PRICE -->
-
+                        <td><span class="money">Rs. {{ product.sale_price }}</span></td>
                         <td>
-                            <strong>Rs. {{ product.sale_price }}</strong>
-                        </td>
-
-                        <!-- STOCK -->
-
-                        <td>
-
                             {% if product.stock <= 0 %}
-
                                 <span class="stock-zero">Out</span>
-
-                            {% elif product.stock < 20 %}
-
-                                <span class="stock-low">
-                                    {{ product.stock }}
-                                </span>
-
+                            {% elif product.stock < 10 %}
+                                <span class="stock-low">{{ product.stock }}</span>
                             {% else %}
-
-                                <span class="stock-high">
-                                    {{ product.stock }}
-                                </span>
-
+                                <span class="stock-high">{{ product.stock }}</span>
                             {% endif %}
-
                         </td>
-
-
-                        <!-- ACTIONS -->
-
                         <td>
-
-                            <a
-                                href="{% url 'product_detail' product.id %}"
-                                class="btn btn-info btn-sm action-btn"
-                                title="View Product"
-                            >
-                                <i class="bi bi-eye"></i>
-                            </a>
-
-                            <a
-                                href="{% url 'edit_product' product.id %}"
-                                class="btn btn-warning btn-sm action-btn"
-                                title="Edit Product"
-                            >
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-
-                            <form method="POST" action="{% url 'delete_product' product.id %}" style="display:inline;" onsubmit="return confirm('Permanently delete this product? Products linked to orders cannot be deleted.');">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-danger btn-sm action-btn" title="Delete Product">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-
+                            <div class="row-actions">
+                                <a href="{% url 'product_detail' product.id %}" class="btn btn-info btn-sm btn-icon" title="View Product">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'edit_product' product.id %}" class="btn btn-warning btn-sm btn-icon" title="Edit Product">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form method="post" action="{% url 'delete_product' product.id %}"
+                                      onsubmit="return confirm('Delete {{ product.name|escapejs }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete Product">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
-
                     </tr>
-
                     {% empty %}
-
                     <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            <i class="bi bi-inbox me-2"></i>
-                            No Products Found
+                        <td colspan="8" class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            No products found
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
+
+        {% if products.paginator.num_pages > 1 %}
+        <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <span class="text-secondary small">
+                Page {{ products.number }} of {{ products.paginator.num_pages }}
+            </span>
+            <div class="d-flex gap-2">
+                {% if products.has_previous %}
+                    <a class="btn btn-secondary btn-sm" href="?page={{ products.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}#products">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                {% endif %}
+                {% if products.has_next %}
+                    <a class="btn btn-secondary btn-sm" href="?page={{ products.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}#products">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
 
     </div>
 
@@ -623,23 +483,15 @@
 
 <div class="row g-4 mb-4">
 
-    <!-- RECENT ORDERS -->
-
-    <div class="col-lg-6">
-
-        <div class="card recent-card h-100">
-
+    <div class="col-lg-6 reveal">
+        <div class="card h-100">
             <div class="card-header">
-                <i class="bi bi-cart-check text-success me-2"></i>
-                Recent Orders
+                <h5><i class="bi bi-cart-check"></i> Recent Orders</h5>
+                <a href="{% url 'orders:orders' %}" class="btn btn-ghost btn-sm">View all</a>
             </div>
-
             <div class="card-body">
-
                 <div class="table-responsive">
-
                     <table class="table">
-
                         <thead>
                             <tr>
                                 <th>Customer</th>
@@ -647,77 +499,41 @@
                                 <th>Qty</th>
                             </tr>
                         </thead>
-
                         <tbody>
-
                             {% for order in recent_orders %}
-
                                 {% for item in order.items.all %}
-
                                 <tr>
-
-                                    {% if forloop.first %}
-
-                                    <td rowspan="{{ order.items.all|length }}">
-                                        {{ order.customer_name }}
-                                    </td>
-
-                                    {% endif %}
-
                                     <td>
-                                        {{ item.product.name }}
-                                        - {{ item.product.unit }}
+                                        {% if forloop.first %}
+                                            <span class="cell-title">{{ order.customer_name }}</span>
+                                            <span class="cell-sub">Order #{{ order.id }}</span>
+                                        {% endif %}
                                     </td>
-
-                                    <td>
-                                        <span class="badge bg-success">
-                                            {{ item.quantity }}
-                                        </span>
-                                    </td>
-
+                                    <td>{{ item.product.name }} <span class="cell-sub">{{ item.product.unit }}</span></td>
+                                    <td><span class="pill pill-green">{{ item.quantity }}</span></td>
                                 </tr>
-
                                 {% endfor %}
-
                             {% empty %}
-
                             <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">
-                                    No Orders
-                                </td>
+                                <td colspan="3" class="empty-state">No orders</td>
                             </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
-    <!-- RECENT PURCHASES -->
-
-    <div class="col-lg-6">
-
-        <div class="card recent-card h-100">
-
+    <div class="col-lg-6 reveal">
+        <div class="card h-100">
             <div class="card-header">
-                <i class="bi bi-bag-check text-success me-2"></i>
-                Recent Purchases
+                <h5><i class="bi bi-bag-check"></i> Recent Purchases</h5>
+                <a href="{% url 'reports' %}" class="btn btn-ghost btn-sm">View all</a>
             </div>
-
             <div class="card-body">
-
                 <div class="table-responsive">
-
                     <table class="table">
-
                         <thead>
                             <tr>
                                 <th>Supplier</th>
@@ -725,111 +541,24 @@
                                 <th>Qty</th>
                             </tr>
                         </thead>
-
                         <tbody>
-
                             {% for purchase in recent_purchases %}
-
                             <tr>
-
-                                <td>
-                                    {{ purchase.supplier }}
-                                </td>
-
-                                <td>
-                                    {% if purchase.product %}
-                                        {{ purchase.product.name }}
-                                        - {{ purchase.product.unit }}
-                                    {% else %}
-                                        {{ purchase.product_name|default:"—" }}
-                                    {% endif %}
-                                </td>
-
-                                <td>
-                                    <span class="badge bg-primary">
-                                        {{ purchase.quantity }}
-                                    </span>
-                                </td>
-
+                                <td><span class="cell-title">{{ purchase.supplier }}</span></td>
+                                <td>{{ purchase.product_name|default:"—" }}</td>
+                                <td><span class="pill pill-blue">{{ purchase.quantity }}</span></td>
                             </tr>
-
                             {% empty %}
-
                             <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">
-                                    No Purchases
-                                </td>
+                                <td colspan="3" class="empty-state">No purchases</td>
                             </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
-</div>
-
-<!-- =========================
-     CHARTS
-========================== -->
-
-<div class="row g-4 mb-5">
-
-    <!-- MONTHLY SALES -->
-
-    <div class="col-lg-8">
-
-        <div class="card chart-card">
-
-            <div class="card-header">
-                <i class="bi bi-graph-up-arrow text-success me-2"></i>
-                Monthly Sales Report
-            </div>
-
-            <div class="card-body">
-
-                <div class="chart-wrapper">
-                    <canvas id="monthlySalesChart"></canvas>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- STOCK CHART -->
-
-    <div class="col-lg-4">
-
-        <div class="card chart-card">
-
-            <div class="card-header">
-                <i class="bi bi-pie-chart text-success me-2"></i>
-                Stock Status
-            </div>
-
-            <div class="card-body">
-
-                <div class="stock-chart-wrapper">
-                    <canvas id="stockChart"></canvas>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
 
 </div>
 
@@ -842,202 +571,109 @@
 {{ total_stock|json_script:"total-stock" }}
 {{ total_sold|json_script:"total-sold" }}
 
-<!-- CHART.JS -->
+{% endblock %}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+{% block scripts %}
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* =========================
-       GET CHART DATA
-    ========================== */
-
-    let chartLabels = [];
-    let chartData = [];
-    let totalStock = 0;
-    let totalSold = 0;
-
-    try {
-        chartLabels = JSON.parse(
-            document.getElementById("chart-labels").textContent
-        );
-    } catch (error) {
-        console.error("Chart labels error:", error);
+    function readJson(id, fallback) {
+        try {
+            return JSON.parse(document.getElementById(id).textContent);
+        } catch (error) {
+            return fallback;
+        }
     }
 
-    try {
-        chartData = JSON.parse(
-            document.getElementById("chart-data").textContent
-        );
-    } catch (error) {
-        console.error("Chart data error:", error);
-    }
-
-    try {
-        totalStock = JSON.parse(
-            document.getElementById("total-stock").textContent
-        );
-    } catch (error) {
-        console.error("Total stock error:", error);
-    }
-
-    try {
-        totalSold = JSON.parse(
-            document.getElementById("total-sold").textContent
-        );
-    } catch (error) {
-        console.error("Total sold error:", error);
-    }
-
-    /* =========================
-       CHECK CHART.JS
-    ========================== */
+    var chartLabels = readJson("chart-labels", []);
+    var chartData = readJson("chart-data", []);
+    var totalStock = Number(readJson("total-stock", 0)) || 0;
+    var totalSold = Number(readJson("total-sold", 0)) || 0;
 
     if (typeof Chart === "undefined") {
-        console.error("Chart.js is not loaded.");
         return;
     }
 
-    /* =========================
-       MONTHLY SALES CHART
-    ========================== */
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = "#aab4d4";
 
-    const monthlySalesCanvas =
-        document.getElementById("monthlySalesChart");
+    /* Monthly sales: line with gradient fill */
+    var salesCanvas = document.getElementById("monthlySalesChart");
 
-    if (monthlySalesCanvas) {
+    if (salesCanvas) {
+        var ctx = salesCanvas.getContext("2d");
+        var gradient = ctx.createLinearGradient(0, 0, 0, 320);
+        gradient.addColorStop(0, "rgba(34, 197, 94, 0.45)");
+        gradient.addColorStop(1, "rgba(34, 197, 94, 0)");
 
-        new Chart(monthlySalesCanvas, {
-
+        new Chart(salesCanvas, {
             type: "line",
-
             data: {
-
                 labels: chartLabels,
-
                 datasets: [{
                     label: "Monthly Sales (Rs.)",
                     data: chartData,
                     borderColor: "#22c55e",
-                    backgroundColor: "rgba(34, 197, 94, 0.12)",
+                    backgroundColor: gradient,
                     borderWidth: 3,
-                    pointBackgroundColor: "#22c55e",
-                    pointRadius: 4,
-                    tension: 0.4,
+                    pointBackgroundColor: "#0c1226",
+                    pointBorderColor: "#4ade80",
+                    pointBorderWidth: 3,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    tension: 0.42,
                     fill: true
                 }]
-
             },
-
             options: {
-
                 responsive: true,
                 maintainAspectRatio: false,
-
                 plugins: {
-                    legend: {
-                        labels: {
-                            color: "#cbd5e1"
-                        }
+                    legend: { labels: { color: "#cbd5e1" } },
+                    tooltip: {
+                        backgroundColor: "rgba(12, 18, 38, .95)",
+                        borderColor: "rgba(34, 197, 94, .5)",
+                        borderWidth: 1,
+                        padding: 12
                     }
                 },
-
                 scales: {
-
-                    x: {
-                        ticks: {
-                            color: "#94a3b8"
-                        },
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.10)"
-                        }
-                    },
-
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: "#94a3b8"
-                        },
-                        grid: {
-                            color: "rgba(148, 163, 184, 0.10)"
-                        }
-                    }
-
+                    x: { ticks: { color: "#7c87ab" }, grid: { color: "rgba(148, 163, 255, 0.08)" } },
+                    y: { beginAtZero: true, ticks: { color: "#7c87ab" }, grid: { color: "rgba(148, 163, 255, 0.08)" } }
                 }
-
             }
-
         });
-
     }
 
-    /* =========================
-       STOCK CHART
-    ========================== */
-
-    const stockCanvas =
-        document.getElementById("stockChart");
+    /* Stock: doughnut */
+    var stockCanvas = document.getElementById("stockChart");
 
     if (stockCanvas) {
-
         new Chart(stockCanvas, {
-
             type: "doughnut",
-
             data: {
-
-                labels: [
-                    "Available Stock",
-                    "Sold"
-                ],
-
+                labels: ["Available Stock", "Sold"],
                 datasets: [{
-
-                    data: [
-                        Number(totalStock) || 0,
-                        Number(totalSold) || 0
-                    ],
-
-                    backgroundColor: [
-                        "#22c55e",
-                        "#3b82f6"
-                    ],
-
-                    borderColor: "#111827",
-                    borderWidth: 3,
-                    hoverOffset: 8
-
+                    data: [totalStock, totalSold],
+                    backgroundColor: ["#22c55e", "#6366f1"],
+                    borderColor: "#0c1226",
+                    borderWidth: 4,
+                    hoverOffset: 12
                 }]
-
             },
-
             options: {
-
                 responsive: true,
                 maintainAspectRatio: false,
-
+                cutout: "68%",
                 plugins: {
-
                     legend: {
                         position: "bottom",
-                        labels: {
-                            color: "#cbd5e1",
-                            padding: 18
-                        }
+                        labels: { color: "#cbd5e1", padding: 18, usePointStyle: true }
                     }
-
                 }
-
             }
-
         });
-
     }
-
 });
-
 </script>
-
 {% endblock %}

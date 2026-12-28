@@ -11,9 +11,11 @@ from purchases.models import Purchase
 @login_required(login_url="account_login")
 def reports(request):
 
-    orders = Order.objects.filter(
-        user=request.user
-    ).order_by("-created_at")
+    orders = (
+        Order.objects.filter(user=request.user)
+        .prefetch_related("items__product")
+        .order_by("-created_at")
+    )
 
     purchases = Purchase.objects.filter(
         user=request.user

@@ -1,272 +1,91 @@
-
 {% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Business Management System{% endblock %}
 
 {% block content %}
 
-<style>
-    .product-detail-page {
-        padding: 25px 15px;
-        color: #e2e8f0;
-    }
+<div class="page-head reveal">
+    <div>
+        <h2>
+            <span class="head-icon blue"><i class="bi bi-box-seam"></i></span>
+            {{ product.name }}
+        </h2>
+        <p>Product details</p>
+    </div>
+    <div class="head-actions">
+        <a href="{% url 'edit_product' product.id %}" class="btn btn-warning">
+            <i class="bi bi-pencil-square"></i> Edit Product
+        </a>
+        <a href="{% url 'home' %}#products" class="btn btn-secondary">
+            <i class="bi bi-house-door"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
 
-    .detail-card {
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-    }
+<div class="row g-4">
 
-    .detail-header {
-        background: linear-gradient(135deg, #1e40af, #2563eb);
-        padding: 22px 25px;
-        color: white;
-    }
-
-    .detail-header h2 {
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .detail-body {
-        padding: 25px;
-    }
-
-    .product-image-wrapper {
-        background: #0f172a;
-        border: 1px solid #334155;
-        border-radius: 14px;
-        padding: 20px;
-        text-align: center;
-        margin-bottom: 25px;
-    }
-
-    .product-image {
-        max-width: 100%;
-        width: 220px;
-        height: 220px;
-        object-fit: contain;
-        border-radius: 10px;
-    }
-
-    .no-image {
-        color: #64748b;
-        padding: 55px 15px;
-    }
-
-    .details-table {
-        margin-bottom: 25px;
-        border-color: #334155;
-    }
-
-    .details-table th {
-        width: 35%;
-        background: #0f172a;
-        color: #94a3b8;
-        padding: 15px;
-        border-color: #334155;
-        font-weight: 600;
-    }
-
-    .details-table td {
-        background: #172338;
-        color: #f8fafc;
-        padding: 15px;
-        border-color: #334155;
-        font-weight: 500;
-    }
-
-    .stock-value {
-        color: #4ade80;
-        font-weight: 700;
-    }
-
-    .price-value {
-        color: #86efac;
-        font-weight: 700;
-    }
-
-    .detail-body .btn {
-        border-radius: 9px;
-        padding: 10px 20px;
-        font-weight: 600;
-    }
-
-    @media (max-width: 576px) {
-        .detail-body {
-            padding: 15px;
-        }
-
-        .detail-header {
-            padding: 18px;
-        }
-
-        .details-table th,
-        .details-table td {
-            padding: 11px 9px;
-            font-size: 13px;
-        }
-
-        .details-table th {
-            width: 40%;
-        }
-
-        .product-image {
-            height: 170px;
-        }
-    }
-</style>
-
-<div class="container product-detail-page">
-
-    <div class="detail-card">
-
-        <!-- HEADER -->
-        <div class="detail-header">
-
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-                <h2>
-                    <i class="bi bi-box-seam me-2"></i>
-                    Product Details
-                </h2>
-
-                <a href="{% url 'edit_product' product.id %}"
-                   class="btn btn-warning">
-                    <i class="bi bi-pencil-square me-1"></i>
-                    Edit Product
-                </a>
-
+    <div class="col-lg-5 reveal">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="detail-image">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="no-image">
+                            <i class="bi bi-image fs-1 d-block mb-2"></i>
+                            No product image available
+                        </div>
+                    {% endif %}
+                </div>
             </div>
-
         </div>
+    </div>
 
-        <!-- BODY -->
-        <div class="detail-body">
-
-            <!-- PRODUCT IMAGE -->
-            <div class="product-image-wrapper">
-
-                {% if product.image %}
-
-                    <img
-                        src="{{ product.image.url }}"
-                        alt="{{ product.name }}"
-                        class="product-image"
-                    >
-
+    <div class="col-lg-7 reveal">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> Product Information</h5>
+                {% if product.stock <= 0 %}
+                    <span class="pill pill-red">Out of stock</span>
+                {% elif product.stock < 10 %}
+                    <span class="pill pill-amber">Low stock</span>
                 {% else %}
-
-                    <div class="no-image">
-                        <i class="bi bi-image fs-1 d-block mb-2"></i>
-                        <span>No Product Image Available</span>
-                    </div>
-
+                    <span class="pill pill-green">In stock</span>
                 {% endif %}
-
             </div>
-
-            <!-- PRODUCT INFORMATION -->
-            <h5 class="text-white fw-bold mb-3">
-                <i class="bi bi-info-circle text-primary me-2"></i>
-                Product Information
-            </h5>
-
-            <div class="table-responsive">
-
-                <table class="table table-bordered details-table">
-
-                    <tbody>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-tag me-2"></i>
-                                Name
-                            </th>
-                            <td>{{ product.name }}</td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-upc-scan me-2"></i>
-                                SKU
-                            </th>
-                            <td>{{ product.sku|default:"—" }}</td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-grid me-2"></i>
-                                Category
-                            </th>
-                            <td>{{ product.category }}</td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-rulers me-2"></i>
-                                Unit
-                            </th>
-                            <td>{{ product.unit }}</td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-cart-plus me-2"></i>
-                                Purchase Price
-                            </th>
-                            <td class="price-value">
-                                Rs. {{ product.purchase_price }}
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-currency-rupee me-2"></i>
-                                Sale Price
-                            </th>
-                            <td class="price-value">
-                                Rs. {{ product.sale_price }}
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <th>
-                                <i class="bi bi-boxes me-2"></i>
-                                Stock
-                            </th>
-                            <td>
-                                <span class="stock-value">
-                                    {{ product.stock }} {{ product.unit }}
-                                </span>
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
+            <div class="card-body">
+                <div class="detail-list">
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-tag me-1"></i> Name</small>
+                        <strong>{{ product.name }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-upc-scan me-1"></i> SKU</small>
+                        <strong>{{ product.sku|default:"—" }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-grid me-1"></i> Category</small>
+                        <strong>{{ product.category }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-rulers me-1"></i> Unit</small>
+                        <strong>{{ product.unit }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-cart-plus me-1"></i> Purchase Price</small>
+                        <strong>Rs. {{ product.purchase_price }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-currency-rupee me-1"></i> Sale Price</small>
+                        <strong class="money">Rs. {{ product.sale_price }}</strong>
+                    </div>
+                    <div class="metric tilt" data-tilt="6">
+                        <small><i class="bi bi-boxes me-1"></i> Stock</small>
+                        <strong>{{ product.stock }} {{ product.unit }}</strong>
+                    </div>
+                </div>
             </div>
-
-            <!-- BUTTONS -->
-            <div class="d-flex flex-wrap gap-2">
-
-                <a href="{% url 'edit_product' product.id %}"
-                   class="btn btn-warning">
-                    <i class="bi bi-pencil-square me-1"></i>
-                    Edit Product
-                </a>
-
-                <a href="/dashboard/"
-                   class="btn btn-secondary">
-                    <i class="bi bi-house-door me-1"></i>
-                    Back to Dashboard
-                </a>
-
-            </div>
-
         </div>
-
     </div>
 
 </div>

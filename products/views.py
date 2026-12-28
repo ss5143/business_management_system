@@ -1,6 +1,5 @@
-﻿from decimal import Decimal
+from decimal import Decimal
 from django.db import models
-from django.db.models.deletion import ProtectedError
 
 from django.shortcuts import (
     render,
@@ -15,9 +14,9 @@ from django.db.models import (
     ExpressionWrapper,
 )
 from django.db.models.functions import TruncMonth
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from django.db.models.deletion import ProtectedError
 from django.http import HttpResponse
 from django.utils import timezone
 
@@ -34,7 +33,7 @@ from .forms import ProductForm
 # DASHBOARD
 # =========================================================
 
-@login_required(login_url="account_login")
+@login_required(login_url="login")
 def home(request):
 
     # =====================================================
@@ -44,23 +43,17 @@ def home(request):
     search = request.GET.get("search", "").strip()
 
 
-    if search:
-      product_list = (
-         Product.objects
-          .filter(user=request.user)
-           .filter(
-              models.Q(name__icontains=search)
-              | models.Q(category__icontains=search)
-              | models.Q(sku__icontains=search)
-         )
+    product_list = (
+        Product.objects
+        .filter(user=request.user)
         .order_by("id")
     )
 
-    else:
-        product_list = (
-            Product.objects
-            .filter(user=request.user)
-            .order_by("id")
+    if search:
+        product_list = product_list.filter(
+            models.Q(name__icontains=search)
+            | models.Q(category__icontains=search)
+            | models.Q(sku__icontains=search)
         )
 
     paginator = Paginator(product_list, 10)
@@ -297,121 +290,74 @@ def home(request):
 
     # =====================================================
     # PRODUCT WISE BUSINESS
+    #
+    # One query for all-time totals and one for today,
+    # instead of three queries per product.
     # =====================================================
 
-    product_sales = []
-
-    all_products = (
+    all_products = list(
         Product.objects.filter(
             user=request.user
         )
         .order_by("id")
     )
 
-    for product in all_products:
+    def item_totals(queryset):
+        rows = (
+            queryset
+            .values("product_id")
+            .annotate(
+                sold=Sum("quantity"),
+                sales=Sum("total_price"),
+                profit=Sum("profit"),
+            )
+        )
+        return {row["product_id"]: row for row in rows}
 
-        # -------------------------------------------------
-        # SOLD
-        # -------------------------------------------------
+    all_time_totals = item_totals(
+        OrderItem.objects.filter(order__user=request.user)
+    )
 
-        sold = (
-            OrderItem.objects
-            .filter(product=product,order__user=request.user,)
-            .aggregate(
-                total=Sum("quantity")
-            )["total"]
-            or 0
+    today_totals = item_totals(today_order_items)
+
+    # Purchases are saved with a typed product name,
+    # so match them to products by name (case-insensitive).
+    purchased_by_name = {}
+
+    for row in (
+        Purchase.objects.filter(user=request.user)
+        .values("product_name")
+        .annotate(total=Sum("quantity"))
+    ):
+        key = (row["product_name"] or "").strip().lower()
+        purchased_by_name[key] = (
+            purchased_by_name.get(key, 0) + (row["total"] or 0)
         )
 
-        # -------------------------------------------------
-        # SALES
-        # -------------------------------------------------
-
-        sales = (
-            OrderItem.objects
-            .filter(product=product, order__user=request.user,)
-            .aggregate(
-                total=Sum("total_price")
-            )["total"]
-            or Decimal("0.00")
-        )
-
-        # -------------------------------------------------
-        # PROFIT
-        # -------------------------------------------------
-
-        product_profit = (
-            OrderItem.objects
-            .filter(product=product, order__user=request.user)
-            .aggregate(
-                total=Sum("profit")
-            )["total"]
-            or Decimal("0.00")
-        )
-
-        product_sales.append({
-            "product": product,
-            "sold": sold,
-            "stock": product.stock,
-            "sales": sales,
-            "profit": product_profit,
-        })
-
-    # =====================================================
-    # TODAY PRODUCT WISE SALES
-    # =====================================================
-
+    product_sales = []
     today_product_sales = []
 
     for product in all_products:
 
-        orders_today = (
-            OrderItem.objects
-            .filter(
-                product=product,
-                order__user=request.user,
-                order__created_at__date=today,
-            )
-        )
+        totals = all_time_totals.get(product.id, {})
+        today_row = today_totals.get(product.id, {})
 
-        # -------------------------------------------------
-        # SOLD
-        # -------------------------------------------------
-
-        sold = (
-            orders_today.aggregate(
-                total=Sum("quantity")
-            )["total"]
-            or 0
-        )
-
-        # -------------------------------------------------
-        # SALES
-        # -------------------------------------------------
-
-        sales = (
-            orders_today.aggregate(
-                total=Sum("total_price")
-            )["total"]
-            or Decimal("0.00")
-        )
-
-        # -------------------------------------------------
-        # PROFIT
-        # -------------------------------------------------
-
-        product_profit = (
-            orders_today.aggregate(
-                total=Sum("profit")
-            )["total"]
-            or Decimal("0.00")
-        )
+        product_sales.append({
+            "product": product,
+            "sold": totals.get("sold") or 0,
+            "purchased": purchased_by_name.get(
+                product.name.strip().lower(), 0
+            ),
+            "stock": product.stock,
+            "sales": totals.get("sales") or Decimal("0.00"),
+            "profit": totals.get("profit") or Decimal("0.00"),
+        })
 
         today_product_sales.append({
             "product": product,
-            "sold": sold,
-            "sales": sales,
-            "profit": product_profit,
+            "sold": today_row.get("sold") or 0,
+            "sales": today_row.get("sales") or Decimal("0.00"),
+            "profit": today_row.get("profit") or Decimal("0.00"),
         })
 
     # =====================================================
@@ -435,6 +381,8 @@ def home(request):
             "sales_amount": sales_amount,
 
             "purchase_amount": purchase_amount,
+
+            "profit": profit,
 
             "low_stock": low_stock,
 
@@ -481,7 +429,7 @@ def home(request):
 # ADD PRODUCT
 # =========================================================
 
-@login_required(login_url="account_login")
+@login_required(login_url="login")
 def add_product(request):
 
     if request.method == "POST":
@@ -496,6 +444,11 @@ def add_product(request):
             product = form.save(commit=False)
             product.user = request.user
             product.save()
+
+            messages.success(
+                request,
+                f"{product.name} added successfully."
+            )
 
             return redirect("home")
 
@@ -516,7 +469,7 @@ def add_product(request):
 # EDIT PRODUCT
 # =========================================================
 
-@login_required(login_url="account_login")
+@login_required(login_url="login")
 def edit_product(request, id):
 
     product = get_object_or_404(
@@ -536,6 +489,11 @@ def edit_product(request, id):
         if form.is_valid():
 
             form.save()
+
+            messages.success(
+                request,
+                f"{product.name} updated successfully."
+            )
 
             return redirect("home")
 
@@ -558,8 +516,7 @@ def edit_product(request, id):
 # =========================================================
 # DELETE PRODUCT
 # =========================================================
-@login_required(login_url="account_login")
-@require_POST
+@login_required(login_url="login")
 def delete_product(request, id):
     product = get_object_or_404(
         Product,
@@ -567,20 +524,19 @@ def delete_product(request, id):
         user=request.user,
     )
 
-    product_name = product.name
-
-    try:
-        product.delete()
-    except ProtectedError:
-        messages.error(
-            request,
-            f"Product '{product_name}' cannot be deleted because it is linked to existing orders."
-        )
-    else:
-        messages.success(
-            request,
-            f"Product '{product_name}' deleted successfully."
-        )
+    if request.method == "POST":
+        try:
+            product.delete()
+            messages.success(
+                request,
+                f"{product.name} deleted successfully."
+            )
+        except ProtectedError:
+            messages.error(
+                request,
+                f"{product.name} cannot be deleted because it is used "
+                f"in saved orders. Remove it from those orders first."
+            )
 
     return redirect("home")
 
@@ -589,7 +545,7 @@ def delete_product(request, id):
 # PRODUCT DETAIL
 # =========================================================
 
-@login_required(login_url="account_login")
+@login_required(login_url="login")
 def product_detail(request, id):
 
     product = get_object_or_404(
@@ -611,7 +567,7 @@ def product_detail(request, id):
 # EXPORT PRODUCTS EXCEL
 # =========================================================
 
-@login_required(login_url="account_login")
+@login_required(login_url="login")
 def export_products_excel(request):
 
     wb = Workbook()
@@ -663,6 +619,3 @@ def export_products_excel(request):
 
     return response
 
-
-
-# =========================================================

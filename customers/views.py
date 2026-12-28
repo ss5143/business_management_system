@@ -19,6 +19,7 @@ def add_customer(request):
             customer = form.save(commit=False)
             customer.user = request.user
             customer.save()
+            messages.success(request, f"{customer.name} added successfully.")
             return redirect("customer_list")
     else:
         form = CustomerForm()

@@ -1,219 +1,36 @@
-﻿
 {% extends "auth_base.html" %}
-{% load i18n %}
-{% load socialaccount %}
+
+{% block title %}Complete Sign Up | Business Management System{% endblock %}
 
 {% block content %}
 
-<style>
-    .auth-wrapper {
-        min-height: 85vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 30px 15px;
-    }
+<h2>Almost done</h2>
+<p class="sub">Complete your Google sign up.</p>
 
-    .auth-card {
-        width: 100%;
-        max-width: 460px;
-        background: #111c2b;
-        border: 1px solid #263849;
-        border-radius: 22px;
-        padding: 32px;
-        color: #f8fafc;
-        box-shadow: 0 20px 60px rgba(0,0,0,.30);
-    }
-
-    .brand-icon {
-        width: 54px;
-        height: 54px;
-        margin: 0 auto 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 15px;
-        background: #22c55e;
-        color: #07130c;
-        font-size: 30px;
-        font-weight: 900;
-    }
-
-    .auth-card h2 {
-        font-weight: 800;
-        letter-spacing: 1px;
-        font-size: 23px;
-    }
-
-    .auth-subtitle {
-        color: #94a3b8;
-        font-size: 14px;
-    }
-
-    .auth-card .form-label {
-        color: #dbe4ee;
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .auth-card input,
-    .auth-card select {
-        width: 100%;
-        background: #0b1220;
-        border: 1px solid #334155;
-        color: #f8fafc;
-        border-radius: 10px;
-        padding: 12px 14px;
-    }
-
-    .auth-card input:focus,
-    .auth-card select:focus {
-        border-color: #22c55e;
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(34,197,94,.12);
-    }
-
-    .auth-card input::placeholder {
-        color: #64748b;
-    }
-
-    .auth-submit {
-        width: 100%;
-        border: none;
-        border-radius: 10px;
-        background: #22c55e;
-        color: #07130c;
-        padding: 13px;
-        font-weight: 800;
-        transition: .2s;
-    }
-
-    .auth-submit:hover {
-        background: #16a34a;
-        transform: translateY(-2px);
-    }
-
-    .auth-footer {
-        color: #94a3b8;
-        text-align: center;
-        margin-top: 24px;
-        margin-bottom: 0;
-        font-size: 14px;
-    }
-
-    .auth-footer a {
-        color: #4ade80;
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .auth-footer a:hover {
-        text-decoration: underline;
-    }
-
-    .auth-card .alert-info {
-        background: rgba(59,130,246,.12);
-        border: 1px solid rgba(59,130,246,.3);
-        color: #bfdbfe;
-        border-radius: 10px;
-    }
-
-    .auth-card .alert-danger {
-        border-radius: 10px;
-    }
-
-    @media (max-width: 480px) {
-        .auth-card {
-            padding: 24px 18px;
-        }
-
-        .auth-card h2 {
-            font-size: 19px;
-        }
-    }
-</style>
-
-<div class="auth-wrapper">
-    <div class="auth-card">
-
-        <div class="text-center mb-4">
-
-            <div class="brand-icon">
-                <i class="bi bi-buildings"></i>
-            </div>
-
-            <h2>BUSINESS MANAGEMENT SYSTEM</h2>
-
-            <p class="auth-subtitle">
-                Complete your Google sign up
-            </p>
-
-        </div>
-
-        <div class="alert alert-info small">
-            <i class="bi bi-info-circle-fill me-2"></i>
-            Your Google account is connected. Complete the required details below.
-        </div>
-
-        {% if form.errors %}
-            <div class="alert alert-danger">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                Please check the information and try again.
-                {{ form.errors }}
-            </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'socialaccount_signup' %}">
-            {% csrf_token %}
-
-            {% for field in form %}
-                <div class="mb-3">
-
-                    <label class="form-label" for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-
-                    {{ field }}
-
-                    {% if field.help_text %}
-                        <div class="text-secondary small mt-1">
-                            {{ field.help_text }}
-                        </div>
-                    {% endif %}
-
-                    {% for error in field.errors %}
-                        <div class="text-danger small mt-1">
-                            <i class="bi bi-exclamation-circle me-1"></i>
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-
-                </div>
-            {% endfor %}
-
-            {% if redirect_field_value %}
-                <input
-                    type="hidden"
-                    name="{{ redirect_field_name }}"
-                    value="{{ redirect_field_value }}"
-                >
-            {% endif %}
-
-            <button class="auth-submit" type="submit">
-                Complete Sign Up
-                <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-
-        </form>
-
-        <p class="auth-footer">
-            Want to use another account?
-            <a href="{% url 'account_login' %}">
-                Back to Sign In
-            </a>
-        </p>
-
-    </div>
+<div class="alert alert-info small">
+    <i class="bi bi-info-circle-fill me-1"></i>
+    Your Google account is connected. Complete the required details below.
 </div>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">
+    {% for error in form.non_field_errors %}
+        <div><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ error }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'socialaccount_signup' %}">
+    {% csrf_token %}
+    {% include "partials/auth_fields.html" %}
+
+    <button class="btn btn-success btn-lg w-100 mt-2" type="submit">
+        Complete Sign Up <i class="bi bi-arrow-right"></i>
+    </button>
+</form>
+
+<p class="auth-foot">
+    Want to use another account? <a href="{% url 'account_login' %}">Back to Sign In</a>
+</p>
 
 {% endblock %}

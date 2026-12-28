@@ -24,9 +24,12 @@ from .forms import OrderForm
 # ADD ORDER
 # =========================================================
 
+class OrderInputError(Exception):
+    """Raised for bad sale input; the whole sale is undone."""
+
+
 @login_required(login_url="login")
 @transaction.atomic
-
 def add_order(request):
     """
     Create a new order.
@@ -34,13 +37,11 @@ def add_order(request):
     Each selected product has its own:
     - quantity
     - sale price
-
-    Each product uses its own quantity and sale price.
     """
 
     products = list(
         Product.objects.select_for_update().filter(
-            user=request.user,
+            user=request.user
         ).order_by("name")
     )
 
@@ -50,294 +51,147 @@ def add_order(request):
         ).order_by("name")
     )
 
-    if request.method == "POST":
+    context = {
+        "form": OrderForm(),
+        "products": products,
+        "customers": customers,
+    }
 
-        # =====================================================
-        # CUSTOMER
-        # =====================================================
+    if request.method != "POST":
+        return render(request, "add_order.html", context)
 
-        customer_id = request.POST.get("customer_id", "").strip()
-        customer = None
+    try:
+        # Inner savepoint: on any error everything below is undone,
+        # and the page can still be shown normally afterwards.
+        with transaction.atomic():
+            order = _create_order(request, products, customers)
 
-        if customer_id:
-            customer = next((item for item in customers if str(item.id) == customer_id), None)
-
-            if customer is None:
-                messages.error(
-                    request,
-                    "Invalid customer selected. Please select your own customer."
-                )
-                return render(
-                    request,
-                    "add_order.html",
-                    {
-                        "form": OrderForm(),
-                        "products": products,
-                        "customers": customers,
-                    },
-                )
-
-        walkin_customer_name = request.POST.get(
-    "walkin_customer_name", ""
-).strip()
-
-        customer_name = (
-           customer.name
-             if customer
-             else (walkin_customer_name or "Walk-in Customer")
-            )
-
-
-        # =====================================================
-        # CREATE ORDER
-        # =====================================================
-
-        order = Order.objects.create(
-            user=request.user,
-            customer=customer,
-            customer_name=customer_name,
-            total_price=Decimal("0.00"),
-            status="Pending",
+    except OrderInputError as error:
+        messages.error(request, str(error))
+        # Stock numbers were changed in memory before the undo; reload them.
+        context["products"] = list(
+            Product.objects.filter(user=request.user).order_by("name")
         )
+        return render(request, "add_order.html", context)
 
-
-        grand_total = Decimal("0.00")
-        selected_products = 0
-
-
-        # =====================================================
-        # PROCESS PRODUCTS
-        # =====================================================
-
-        for product in products:
-
-            quantity_raw = request.POST.get(
-                f"quantity_{product.id}",
-                "0"
-            )
-
-            sale_price_raw = request.POST.get(
-                f"sale_price_{product.id}",
-                "0"
-            )
-
-
-            # -------------------------------------------------
-            # QUANTITY
-            # -------------------------------------------------
-
-            try:
-                quantity = int(quantity_raw or 0)
-            except (ValueError, TypeError):
-                quantity = 0
-
-
-            # Product not selected
-            if quantity <= 0:
-                continue
-
-
-            # -------------------------------------------------
-            # CHECK STOCK
-            # -------------------------------------------------
-
-            if quantity > product.stock:
-
-                transaction.set_rollback(True)
-
-                messages.error(
-                    request,
-                    f"{product.name}: "
-                    f"Only {product.stock} {product.unit} available "
-                    f"in stock."
-                )
-
-                return render(
-                    request,
-                    "add_order.html",
-                    {
-                        "form": OrderForm(
-                            initial={
-                                "customer_name": customer_name
-                            }
-                        ),
-                        "products": products,
-                        "customers": customers,
-                    }
-                )
-
-
-            # -------------------------------------------------
-            # SALE PRICE
-            # -------------------------------------------------
-
-            try:
-                sale_price = Decimal(
-                    sale_price_raw or "0"
-                )
-            except (InvalidOperation, ValueError, TypeError):
-                sale_price = Decimal("0.00")
-
-
-            if sale_price < 0:
-
-                transaction.set_rollback(True)
-
-                messages.error(
-                    request,
-                    f"{product.name}: "
-                    f"Sale price cannot be negative."
-                )
-
-                return render(
-                    request,
-                    "add_order.html",
-                    {
-                        "form": OrderForm(
-                            initial={
-                                "customer_name": customer_name
-                            }
-                        ),
-                        "products": products,
-                        "customers": customers,
-                    }
-                )
-
-
-            # -------------------------------------------------
-            # PURCHASE PRICE
-            # -------------------------------------------------
-
-            purchase_price = (
-                product.purchase_price
-                or Decimal("0.00")
-            )
-
-
-            # -------------------------------------------------
-            # ITEM TOTAL
-            # -------------------------------------------------
-
-            item_total = (
-                sale_price * quantity
-            )
-
-
-            # -------------------------------------------------
-            # ITEM PROFIT
-            # -------------------------------------------------
-
-            item_profit = (
-                (sale_price - purchase_price)
-                * quantity
-            )
-
-
-            # -------------------------------------------------
-            # CREATE ORDER ITEM
-            # -------------------------------------------------
-
-            OrderItem.objects.create(
-                order=order,
-                product=product,
-                quantity=quantity,
-                unit_price=sale_price,
-                purchase_price=purchase_price,
-                total_price=item_total,
-                profit=item_profit,
-            )
-
-
-            # -------------------------------------------------
-            # REDUCE STOCK
-            # -------------------------------------------------
-
-            product.stock -= quantity
-            product.save(
-                update_fields=["stock"]
-            )
-
-
-            # -------------------------------------------------
-            # ORDER TOTALS
-            # -------------------------------------------------
-
-            grand_total += item_total
-
-            selected_products += 1
-
-
-        # =====================================================
-        # NO PRODUCT SELECTED
-        # =====================================================
-
-        if selected_products == 0:
-
-            transaction.set_rollback(True)
-
-            messages.error(
-                request,
-                "Please select at least one product."
-            )
-
-            return render(
-                request,
-                "add_order.html",
-                {
-                    "form": OrderForm(
-                        initial={
-                            "customer_name": customer_name
-                        }
-                    ),
-                    "products": products,
-                        "customers": customers,
-                }
-            )
-
-
-        # =====================================================
-        # SAVE ORDER TOTALS
-        # =====================================================
-
-        order.total_price = grand_total
-
-        order.save(
-            update_fields=[
-                "total_price",
-            ]
-        )
-
-
-        # =====================================================
-        # SUCCESS
-        # =====================================================
-
-        messages.success(
-            request,
-            f"Order #{order.id} created successfully."
-        )
-
-        return redirect(
-            "orders:orders"
-        )
-
-
-    # =========================================================
-    # GET
-    # =========================================================
-
-    form = OrderForm()
-
-    return render(
+    messages.success(
         request,
-        "add_order.html",
-        {
-            "form": form,
-            "products": products,
-                        "customers": customers,
-        }
+        f"Order #{order.id} created successfully."
     )
 
+    return redirect("orders:orders")
+
+
+def _create_order(request, products, customers):
+
+    # =====================================================
+    # CUSTOMER
+    # =====================================================
+
+    customer_id = request.POST.get("customer_id", "").strip()
+    customer = None
+
+    if customer_id:
+        customer = next(
+            (item for item in customers if str(item.id) == customer_id),
+            None,
+        )
+
+        if customer is None:
+            raise OrderInputError(
+                "Invalid customer selected. Please select your own customer."
+            )
+
+    walkin_customer_name = request.POST.get(
+        "walkin_customer_name", ""
+    ).strip()
+
+    customer_name = (
+        customer.name
+        if customer
+        else (walkin_customer_name or "Walk-in Customer")
+    )
+
+    # =====================================================
+    # CREATE ORDER
+    # =====================================================
+
+    order = Order.objects.create(
+        user=request.user,
+        customer=customer,
+        customer_name=customer_name[:100],
+        total_price=Decimal("0.00"),
+        status="Pending",
+    )
+
+    grand_total = Decimal("0.00")
+    selected_products = 0
+
+    # =====================================================
+    # PROCESS PRODUCTS
+    # =====================================================
+
+    for product in products:
+
+        quantity_raw = request.POST.get(f"quantity_{product.id}", "0")
+        sale_price_raw = request.POST.get(f"sale_price_{product.id}", "0")
+
+        try:
+            quantity = int(quantity_raw or 0)
+        except (ValueError, TypeError):
+            quantity = 0
+
+        # Product not selected
+        if quantity <= 0:
+            continue
+
+        if quantity > product.stock:
+            raise OrderInputError(
+                f"{product.name}: Only {product.stock} {product.unit} "
+                f"available in stock."
+            )
+
+        try:
+            sale_price = Decimal(sale_price_raw or "0")
+        except (InvalidOperation, ValueError, TypeError):
+            raise OrderInputError(
+                f"{product.name}: Please enter a valid sale price."
+            )
+
+        if not sale_price.is_finite() or sale_price < 0:
+            raise OrderInputError(
+                f"{product.name}: Sale price cannot be negative."
+            )
+
+        purchase_price = product.purchase_price or Decimal("0.00")
+
+        item_total = sale_price * quantity
+        item_profit = (sale_price - purchase_price) * quantity
+
+        OrderItem.objects.create(
+            order=order,
+            product=product,
+            quantity=quantity,
+            unit_price=sale_price,
+            purchase_price=purchase_price,
+            total_price=item_total,
+            profit=item_profit,
+        )
+
+        # Reduce stock
+        product.stock -= quantity
+        product.save(update_fields=["stock"])
+
+        grand_total += item_total
+        selected_products += 1
+
+    if selected_products == 0:
+        raise OrderInputError("Please select at least one product.")
+
+    order.total_price = grand_total
+    order.save(update_fields=["total_price"])
+
+    return order
 
 
 # =========================================================
@@ -374,7 +228,7 @@ def order_detail(request, id):
             "items__product"
         ),
         id=id,
-        user=request.user,
+        user=request.user
     )
 
     return render(
@@ -440,6 +294,12 @@ def edit_order(request, id):
 
         recalculate_order(order)
 
+        if total_below_payments(request, order):
+            return redirect(
+                "orders:edit_order",
+                id=order.id
+            )
+
         messages.success(
             request,
             f"{product_name} deleted from Order #{order.id}."
@@ -500,7 +360,6 @@ def edit_order(request, id):
             id=product_id,
             user=request.user
         )
-
 
         if quantity > product.stock:
             messages.error(
@@ -752,6 +611,12 @@ def edit_order(request, id):
 
             recalculate_order(order)
 
+            if total_below_payments(request, order):
+                return redirect(
+                    "orders:edit_order",
+                    id=order.id
+                )
+
             messages.success(
                 request,
                 f"Order #{order.id} updated successfully."
@@ -785,6 +650,7 @@ def edit_order(request, id):
             "order": order,
             "items": items,
             "available_products": available_products,
+            "received_amount": received_total(order),
         }
     )
 
@@ -860,6 +726,56 @@ def recalculate_order(order):
     )
 
 
+def received_total(order):
+    """Total money already received for this order."""
+    return (
+        Payment.objects.filter(order=order)
+        .aggregate(total=Sum("amount"))["total"]
+        or Decimal("0.00")
+    )
+
+
+def total_below_payments(request, order):
+    """
+    An order's total can't go below the money already received.
+    If it would, undo the change and show an error.
+    """
+    received = received_total(order)
+
+    if order.total_price < received:
+        transaction.set_rollback(True)
+        messages.error(
+            request,
+            f"Order #{order.id}: Rs. {received:.2f} has already been "
+            f"received, so the order total cannot be less than that."
+        )
+        return True
+
+    return False
+
+
+# =========================================================
+# MARK PAID
+# =========================================================
+@login_required(login_url="login")
+@require_POST
+@transaction.atomic
+def mark_paid(request, id):
+    order = get_object_or_404(
+        Order,
+        id=id,
+        user=request.user
+    )
+
+    order.status = "Paid"
+    order.save(update_fields=["status"])
+
+    messages.success(
+        request,
+        f"Order #{order.id} marked as Paid."
+    )
+
+    return redirect("orders:orders")
 
 # =========================================================
 # INVOICE
@@ -875,10 +791,6 @@ def invoice(request, id):
         id=id,
         user=request.user
     )
-    payments = Payment.objects.filter(order=order, user=request.user)
-    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
-    remaining_balance = order.total_price - received_amount
-
     company = Company.objects.filter(user=request.user).first()
     return render(
         request,
@@ -886,8 +798,6 @@ def invoice(request, id):
         {
             "order": order,
             "company": company,
-            "received_amount": received_amount,
-            "remaining_balance": remaining_balance,
         }
     )
 
@@ -921,11 +831,6 @@ def invoice_pdf(request, order_id):
     )
 
     width, height = A4
-
-    payments = Payment.objects.filter(order=order, user=request.user)
-    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
-    remaining_balance = order.total_price - received_amount
-
     company = Company.objects.filter(user=request.user).first()
 
     # =====================================================
@@ -1229,16 +1134,6 @@ def invoice_pdf(request, order_id):
         f"Rs. {order.total_price:.2f}"
     )
 
-    y -= 22
-    pdf.setFont("Helvetica", 10)
-    pdf.drawString(400, y, "RECEIVED AMOUNT:")
-    pdf.drawRightString(width - 50, y, f"Rs. {received_amount:.2f}")
-
-    y -= 20
-    pdf.setFont("Helvetica-Bold", 10)
-    pdf.drawString(400, y, "REMAINING BALANCE:")
-    pdf.drawRightString(width - 50, y, f"Rs. {remaining_balance:.2f}")
-
     # =====================================================
     # FOOTER
     # =====================================================
@@ -1287,40 +1182,72 @@ def invoice_pdf(request, order_id):
 # =========================================================
 
 @login_required(login_url="login")
-@require_POST
 @transaction.atomic
 def delete_order(request, id):
+
     order = get_object_or_404(
         Order.objects.select_for_update(),
         id=id,
-        user=request.user,
+        user=request.user
     )
 
-    if order.payments.exists():
-        messages.error(
-            request,
-            f"Order #{order.id} cannot be deleted because payment records exist. Financial history is protected."
+    # Only POST can delete
+    if request.method == "POST":
+
+        # Payments are linked to the order (protected),
+        # so an order with payments cannot be deleted.
+        if order.payments.exists():
+            messages.error(
+                request,
+                f"Order #{order.id} has received payments, so it "
+                f"cannot be deleted."
+            )
+            return redirect("orders:orders")
+
+        items = (
+            order.items
+            .select_related("product")
+            .all()
         )
-        return redirect("orders:orders")
 
-    for item in order.items.select_related("product").all():
-        product = Product.objects.select_for_update().filter(
-            id=item.product_id,
-            user=request.user,
-        ).first()
+        # =================================================
+        # RETURN STOCK
+        # =================================================
 
-        if product:
+        for item in items:
+
+            product = (
+                Product.objects
+                .select_for_update()
+                .get(
+                    id=item.product.id,
+                    user=request.user,
+                )
+            )
+
             product.stock += item.quantity
-            product.save(update_fields=["stock"])
 
-    order_number = order.id
-    order.delete()
+            product.save(
+                update_fields=["stock"]
+            )
 
-    messages.success(
-        request,
-        f"Order #{order_number} deleted successfully. Stock restored."
+        order_number = order.id
+
+        # =================================================
+        # DELETE ORDER
+        # =================================================
+
+        order.delete()
+
+        messages.success(
+            request,
+            f"Order #{order_number} deleted successfully. "
+            f"Stock has been restored."
+        )
+
+    return redirect(
+        "orders:orders"
     )
-    return redirect("orders:orders")
 
 
 @login_required(login_url="login")
@@ -1388,17 +1315,14 @@ def add_payment(request, id):
     Payment.objects.create(
         order=order,
         user=request.user,
-        amount=amount
+        amount=amount,
+        note=request.POST.get("note", "").strip()[:255],
     )
 
-    total_received = received + amount
-
-    if total_received >= order.total_price:
+    # Full amount received: mark a pending order as Paid.
+    if amount == remaining and order.status == "Pending":
         order.status = "Paid"
-    else:
-        order.status = "Pending"
-
-    order.save(update_fields=["status"])
+        order.save(update_fields=["status"])
 
     messages.success(request, "Payment کامیابی سے محفوظ ہوگئی۔")
     return redirect("orders:payment_detail", id=id)

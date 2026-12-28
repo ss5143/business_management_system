@@ -1,227 +1,53 @@
-
 {% extends "base.html" %}
+
+{% block title %}Add Purchase | Business Management System{% endblock %}
 
 {% block content %}
 
-<style>
-    .purchase-page {
-        padding: 30px 15px;
-        color: #e2e8f0;
-    }
+<div class="form-wrap">
 
-    .purchase-card {
-        max-width: 700px;
-        margin: 0 auto;
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
-    }
-
-    .purchase-header {
-        background: linear-gradient(135deg, #14532d, #16a34a);
-        padding: 25px 30px;
-        color: white;
-    }
-
-    .purchase-header h2 {
-        font-weight: 700;
-        margin-bottom: 6px;
-    }
-
-    .purchase-header p {
-        color: #dcfce7;
-        margin-bottom: 0;
-    }
-
-    .purchase-body {
-        padding: 30px;
-        background: #1e293b;
-    }
-
-    .purchase-body .form-label {
-        color: #e2e8f0;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .purchase-body .form-control,
-    .purchase-body .form-select,
-    .purchase-body input,
-    .purchase-body select,
-    .purchase-body textarea {
-        width: 100%;
-        padding: 11px 13px;
-        border-radius: 9px;
-        background: #0f172a;
-        color: #f8fafc;
-        border: 1px solid #475569;
-        outline: none;
-        transition: 0.2s ease;
-    }
-
-    .purchase-body .form-control:focus,
-    .purchase-body .form-select:focus,
-    .purchase-body input:focus,
-    .purchase-body select:focus,
-    .purchase-body textarea:focus {
-        background: #0f172a;
-        color: #ffffff;
-        border-color: #22c55e;
-        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
-    }
-
-    .purchase-body input::placeholder,
-    .purchase-body textarea::placeholder {
-        color: #64748b;
-    }
-
-    .purchase-body select option {
-        background: #0f172a;
-        color: #ffffff;
-    }
-
-    .purchase-body .helptext {
-        display: block;
-        color: #94a3b8;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    .purchase-body .errorlist {
-        color: #f87171;
-        font-size: 13px;
-        padding-left: 20px;
-        margin-top: 6px;
-    }
-
-    .purchase-body .btn-success {
-        background: #16a34a;
-        border: none;
-        padding: 11px 22px;
-        border-radius: 9px;
-        font-weight: 600;
-    }
-
-    .purchase-body .btn-success:hover {
-        background: #15803d;
-    }
-
-    .purchase-body .btn-outline-secondary {
-        padding: 11px 22px;
-        border-radius: 9px;
-        font-weight: 600;
-    }
-
-    .purchase-note {
-        background: #0f172a;
-        border: 1px solid #334155;
-        border-left: 4px solid #22c55e;
-        border-radius: 9px;
-        padding: 13px 15px;
-        color: #cbd5e1;
-        font-size: 13px;
-        margin-bottom: 25px;
-    }
-
-    @media (max-width: 576px) {
-        .purchase-page {
-            padding: 15px 8px;
-        }
-
-        .purchase-header,
-        .purchase-body {
-            padding: 20px;
-        }
-
-        .purchase-body .btn {
-            width: 100%;
-            margin: 5px 0 !important;
-        }
-    }
-</style>
-
-<div class="container purchase-page">
-
-    <div class="purchase-card">
-
-        <!-- HEADER -->
-        <div class="purchase-header">
+    <div class="page-head reveal">
+        <div>
             <h2>
-                <i class="bi bi-cart-plus me-2"></i>
+                <span class="head-icon orange"><i class="bi bi-cart-plus"></i></span>
                 Add New Purchase
             </h2>
-
-            <p>
-                Enter your purchase details below
-            </p>
+            <p>Enter your purchase details below.</p>
         </div>
+        <div class="head-actions">
+            <a href="{% url 'reports' %}" class="btn btn-ghost">
+                <i class="bi bi-journal-text"></i> Purchase Report
+            </a>
+        </div>
+    </div>
 
-        <!-- FORM BODY -->
-        <div class="purchase-body">
+    <div class="card form-card reveal">
+        <div class="card-body">
 
-            <div class="purchase-note">
-                <i class="bi bi-info-circle-fill text-success me-2"></i>
-                Purchase records are maintained separately from product inventory.
-                Saving a purchase will not automatically increase product stock.
+            <div class="note-box green">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>
+                    Purchase records are kept separately from product inventory.
+                    Saving a purchase does not increase product stock automatically.
+                </span>
             </div>
 
-            <form method="POST">
-
+            <form method="POST" novalidate>
                 {% csrf_token %}
 
-                {{ form.non_field_errors }}
+                {% include "partials/form_fields.html" %}
 
-                {% for field in form %}
-
-                    <div class="mb-3">
-
-                        <label class="form-label">
-                            {{ field.label }}
-                            {% if field.field.required %}
-                                <span class="text-danger">*</span>
-                            {% endif %}
-                        </label>
-
-                        {{ field }}
-
-                        {% if field.help_text %}
-                            <small class="helptext">
-                                {{ field.help_text }}
-                            </small>
-                        {% endif %}
-
-                        {% if field.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ field.errors }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-                {% endfor %}
-
-                <hr class="border-secondary my-4">
-
-                <div class="d-flex flex-wrap gap-2">
-
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-save me-1"></i>
-                        Save Purchase
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-save"></i> Save Purchase
                     </button>
-
-                    <a href="/dashboard/" class="btn btn-outline-secondary">
-                        <i class="bi bi-house-door me-1"></i>
-                        Back Home
+                    <a href="{% url 'home' %}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-house-door"></i> Back Home
                     </a>
-
                 </div>
-
             </form>
 
         </div>
-
     </div>
 
 </div>

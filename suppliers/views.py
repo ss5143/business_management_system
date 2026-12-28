@@ -21,6 +21,7 @@ def add_supplier(request):
             supplier = form.save(commit=False)
             supplier.user = request.user
             supplier.save()
+            messages.success(request, f"{supplier.name} added successfully.")
             return redirect("supplier_list")
     else:
         form = SupplierForm()

@@ -1,21 +1,85 @@
-﻿<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Business Management System{% endblock %}</title>
-    {% load static %}
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=3">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=4">
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}?v=3">
-    
+    <meta name="theme-color" content="#0c1226">
+    <link rel="manifest" href="/manifest.json">
 </head>
-<body>
-    <main class="container py-5">
-        {% block content %}{% endblock %}
-    </main>
+<body class="auth-body">
+
+<div class="scene" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-floor"></div>
+</div>
+
+<div class="auth-shell">
+
+    <!-- Brand / 3D side -->
+    <section class="auth-hero">
+
+        <div class="brand">
+            <div class="logo-cube" aria-hidden="true">
+                <div class="cube">
+                    <div class="face f1"><i class="bi bi-buildings"></i></div>
+                    <div class="face f2"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="face f3"><i class="bi bi-box-seam"></i></div>
+                    <div class="face f4"><i class="bi bi-cart-check"></i></div>
+                </div>
+            </div>
+            <div>
+                <span class="brand-name">Business Manager</span>
+                <span class="brand-sub">Management System</span>
+            </div>
+        </div>
+
+        <div class="hero-cube-wrap" aria-hidden="true">
+            <div class="hero-cube">
+                <div class="side s1"><i class="bi bi-graph-up-arrow"></i></div>
+                <div class="side s2"><i class="bi bi-box-seam"></i></div>
+                <div class="side s3"><i class="bi bi-people-fill"></i></div>
+                <div class="side s4"><i class="bi bi-cart-check"></i></div>
+                <div class="side s5"><i class="bi bi-receipt"></i></div>
+                <div class="side s6"><i class="bi bi-truck"></i></div>
+            </div>
+        </div>
+
+        <div>
+            <h1>Power your<br>business with<br><span>smart management.</span></h1>
+            <p>
+                Manage your products, customers, orders and purchases
+                from one simple business dashboard.
+            </p>
+            <div class="feature-list">
+                <div><i class="bi bi-check-lg"></i> Organized business management</div>
+                <div><i class="bi bi-graph-up-arrow"></i> Sales and purchase tracking</div>
+                <div><i class="bi bi-shield-lock"></i> Access your account securely</div>
+            </div>
+        </div>
+
+        <div class="copy">
+            &copy; {% now "Y" %} Business Management System. All rights reserved.
+        </div>
+    </section>
+
+    <!-- Form side -->
+    <section class="auth-panel">
+        <div class="card auth-card reveal">
+            {% block content %}{% endblock %}
+        </div>
+    </section>
+
+</div>
+
 </body>
 </html>
-

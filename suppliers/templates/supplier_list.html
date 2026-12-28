@@ -1,241 +1,47 @@
+{% extends "base.html" %}
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% block title %}Suppliers | Business Management System{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+{% block content %}
 
-    <title>Supplier List | Business Management System</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            min-height: 100vh;
-            padding: 40px 15px;
-            margin: 0;
-            background: #0f172a;
-            color: #e2e8f0;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .supplier-wrapper {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 25px;
-        }
-
-        .page-header h2 {
-            margin: 0;
-            font-size: 25px;
-            font-weight: 700;
-            color: #f8fafc;
-        }
-
-        .page-header p {
-            margin: 6px 0 0;
-            color: #94a3b8;
-            font-size: 13px;
-        }
-
-        .btn-add {
-            padding: 11px 18px;
-            background: #16a34a;
-            border: none;
-            border-radius: 9px;
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            transition: 0.2s;
-        }
-
-        .btn-add:hover {
-            background: #15803d;
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        .supplier-card {
-            background: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
-        }
-
-        .card-heading {
-            padding: 20px 25px;
-            border-bottom: 1px solid #334155;
-        }
-
-        .card-heading h5 {
-            margin: 0;
-            color: #f8fafc;
-            font-weight: 600;
-        }
-
-        .table {
-            margin: 0;
-            color: #e2e8f0;
-            border-color: #334155;
-            white-space: nowrap;
-        }
-
-        .table thead th {
-            padding: 16px;
-            background: #172554;
-            color: #fff;
-            border-color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .table tbody td {
-            padding: 15px 16px;
-            background: #1e293b;
-            color: #cbd5e1;
-            border-color: #334155;
-            vertical-align: middle;
-            font-size: 13px;
-        }
-
-        .table tbody tr:hover td {
-            background: #263449;
-        }
-
-        .supplier-name {
-            color: #f8fafc;
-            font-weight: 600;
-        }
-
-        .phone-icon {
-            color: #22c55e;
-            margin-right: 6px;
-        }
-
-        .btn-delete {
-            padding: 7px 12px;
-            background: #dc2626;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .btn-delete:hover {
-            background: #b91c1c;
-            color: white;
-        }
-
-        .empty-state {
-            padding: 45px 15px !important;
-            text-align: center;
-            color: #94a3b8 !important;
-        }
-
-        .empty-state i {
-            display: block;
-            margin-bottom: 12px;
-            font-size: 38px;
-            color: #64748b;
-        }
-
-        .empty-state h5 {
-            margin: 0;
-            font-size: 16px;
-            color: #cbd5e1;
-        }
-
-        .btn-back {
-            display: inline-block;
-            margin-top: 22px;
-            padding: 10px 18px;
-            background: #334155;
-            color: #e2e8f0;
-            border: 1px solid #475569;
-            border-radius: 9px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .btn-back:hover {
-            background: #475569;
-            color: white;
-        }
-
-        @media (max-width: 576px) {
-            body {
-                padding: 25px 12px;
-            }
-
-            .page-header h2 {
-                font-size: 21px;
-            }
-
-            .btn-add {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
-
-</head>
-
-<body>
-
-<div class="supplier-wrapper">
-
-    <div class="page-header">
-
-        <div>
-            <h2>
-                <i class="bi bi-truck me-2"></i>
-                Supplier Management
-            </h2>
-
-            <p>View and manage all your suppliers.</p>
-        </div>
-
-        <a href="{% url 'add_supplier' %}" class="btn-add">
-            <i class="bi bi-plus-circle me-2"></i>
-            Add Supplier
+<div class="page-head reveal">
+    <div>
+        <h2>
+            <span class="head-icon orange"><i class="bi bi-truck"></i></span>
+            Supplier Management
+        </h2>
+        <p>View and manage all your suppliers.</p>
+    </div>
+    <div class="head-actions">
+        <a href="{% url 'add_supplier' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Add Supplier
         </a>
+    </div>
+</div>
 
+<div class="row g-4 mb-2">
+    <div class="col-md-4 reveal">
+        <div class="stat-card stat-orange tilt">
+            <div class="pop">
+                <p class="label">Total Suppliers</p>
+                <h3 class="value" data-count="{{ suppliers|length }}">{{ suppliers|length }}</h3>
+            </div>
+            <div class="stat-icon pop"><i class="bi bi-truck"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4 reveal">
+
+    <div class="card-header">
+        <h5><i class="bi bi-person-lines-fill"></i> Supplier List</h5>
+        <input type="search" class="form-control form-control-sm" style="max-width:260px"
+               placeholder="Search suppliers..." data-table-filter="supplierTable">
     </div>
 
-    <div class="supplier-card">
-
-        <div class="card-heading">
-            <h5>
-                <i class="bi bi-people me-2 text-success"></i>
-                Supplier List
-            </h5>
-        </div>
-
+    <div class="card-body">
         <div class="table-responsive">
-
-            <table class="table table-bordered table-hover align-middle">
-
+            <table class="table" id="supplierTable">
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -244,77 +50,44 @@
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     {% for supplier in suppliers %}
-
                     <tr>
-
                         <td>
-                            <span class="supplier-name">
-                                {{ supplier.name }}
-                            </span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="user-avatar" style="width:36px;height:36px;flex-basis:36px;font-size:14px;border-radius:11px">{{ supplier.name|slice:":1" }}</span>
+                                <span class="cell-title">{{ supplier.name }}</span>
+                            </div>
                         </td>
-
                         <td>
-                            <i class="bi bi-telephone-fill phone-icon"></i>
+                            <i class="bi bi-telephone-fill text-success me-1"></i>
                             {{ supplier.phone|default:"—" }}
                         </td>
-
-                        <td>
-                            {{ supplier.address|default:"—" }}
-                        </td>
-
+                        <td>{{ supplier.address|default:"—" }}</td>
                         <td class="text-center">
-
-                            <form
-                                method="POST"
-                                action="{% url 'delete_supplier' supplier.id %}"
-                                style="display:inline;"
-                                onsubmit="return confirm('Are you sure you want to delete this supplier?');"
-                            >
+                            <form method="POST" action="{% url 'delete_supplier' supplier.id %}" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this supplier?');">
                                 {% csrf_token %}
-
-                                <button type="submit" class="btn-delete">
-                                    <i class="bi bi-trash3 me-1"></i>
-                                    Delete
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-trash3"></i> Delete
                                 </button>
-
                             </form>
-
                         </td>
-
                     </tr>
-
                     {% empty %}
-
                     <tr>
                         <td colspan="4" class="empty-state">
                             <i class="bi bi-inbox"></i>
                             <h5>No Suppliers Found</h5>
-                            <p class="mb-0 mt-2">
-                                Add your first supplier to get started.
-                            </p>
+                            <p class="mb-0">Add your first supplier to get started.</p>
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
-
-    <a href="/dashboard/" class="btn-back">
-        <i class="bi bi-arrow-left me-2"></i>
-        Back Home
-    </a>
 
 </div>
 
-</body>
-</html>
+{% endblock %}
