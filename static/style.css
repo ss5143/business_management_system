@@ -2405,3 +2405,33 @@ canvas {
         display: none;
     }
 }
+
+/* =========================================================
+   SIDEBAR STAYS IN PLACE ON SCROLL (Dec 29)
+   "overflow-x: hidden" on html + body turned the body into its own
+   scroll box, so the sticky sidebar and top bar scrolled away with
+   the page. "clip" hides sideways overflow without that problem,
+   and on desktop the sidebar is now fixed to the full screen height.
+========================================================= */
+
+@supports (overflow-x: clip) {
+    html,
+    body {
+        overflow-x: clip;
+    }
+}
+
+@media (min-width: 992px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .app-main {
+        margin-left: 268px;
+    }
+}
