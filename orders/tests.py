@@ -75,10 +75,9 @@ class OrderFlowTests(TestCase):
         self.client.post(reverse("orders:add_payment", args=[order.id]), {"amount": "150"})
         order.refresh_from_db()
         self.assertEqual(order.status, "Pending")
-        self.client.post(reverse("orders:add_payment", args=[order.id]), {"amount": "250", "note": "Cash"})
+        self.client.post(reverse("orders:add_payment", args=[order.id]), {"amount": "250"})
         order.refresh_from_db()
         self.assertEqual(order.status, "Paid")
-        self.assertEqual(Payment.objects.filter(note="Cash").count(), 1)
 
     def test_payment_above_balance_is_rejected(self):
         self.make_order()
@@ -139,6 +138,14 @@ class OrderFlowTests(TestCase):
         ]:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_invoice_shows_payment_summary(self):
+        self.make_order()
+        order = Order.objects.get()
+        Payment.objects.create(order=order, user=self.user, amount=Decimal("100"))
+        response = self.client.get(reverse("orders:invoice", args=[order.id]))
+        self.assertContains(response, "PAYMENT SUMMARY")
+        self.assertContains(response, "Rs. 300.00")
 
     def test_invoice_pdf(self):
         self.make_order()

@@ -228,7 +228,7 @@ def order_detail(request, id):
             "items__product"
         ),
         id=id,
-        user=request.user
+        user=request.user,
     )
 
     return render(
@@ -360,6 +360,7 @@ def edit_order(request, id):
             id=product_id,
             user=request.user
         )
+
 
         if quantity > product.stock:
             messages.error(
@@ -655,6 +656,34 @@ def edit_order(request, id):
     )
 
 
+def received_total(order):
+    """Total money already received for this order."""
+    return (
+        Payment.objects.filter(order=order)
+        .aggregate(total=Sum("amount"))["total"]
+        or Decimal("0.00")
+    )
+
+
+def total_below_payments(request, order):
+    """
+    An order's total can't go below the money already received.
+    If it would, undo the change and show an error.
+    """
+    received = received_total(order)
+
+    if order.total_price < received:
+        transaction.set_rollback(True)
+        messages.error(
+            request,
+            f"Order #{order.id}: Rs. {received:.2f} has already been "
+            f"received, so the order total cannot be less than that."
+        )
+        return True
+
+    return False
+
+
 # =========================================================
 # RECALCULATE ORDER
 # =========================================================
@@ -726,56 +755,6 @@ def recalculate_order(order):
     )
 
 
-def received_total(order):
-    """Total money already received for this order."""
-    return (
-        Payment.objects.filter(order=order)
-        .aggregate(total=Sum("amount"))["total"]
-        or Decimal("0.00")
-    )
-
-
-def total_below_payments(request, order):
-    """
-    An order's total can't go below the money already received.
-    If it would, undo the change and show an error.
-    """
-    received = received_total(order)
-
-    if order.total_price < received:
-        transaction.set_rollback(True)
-        messages.error(
-            request,
-            f"Order #{order.id}: Rs. {received:.2f} has already been "
-            f"received, so the order total cannot be less than that."
-        )
-        return True
-
-    return False
-
-
-# =========================================================
-# MARK PAID
-# =========================================================
-@login_required(login_url="login")
-@require_POST
-@transaction.atomic
-def mark_paid(request, id):
-    order = get_object_or_404(
-        Order,
-        id=id,
-        user=request.user
-    )
-
-    order.status = "Paid"
-    order.save(update_fields=["status"])
-
-    messages.success(
-        request,
-        f"Order #{order.id} marked as Paid."
-    )
-
-    return redirect("orders:orders")
 
 # =========================================================
 # INVOICE
@@ -791,6 +770,10 @@ def invoice(request, id):
         id=id,
         user=request.user
     )
+    payments = Payment.objects.filter(order=order, user=request.user)
+    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    remaining_balance = order.total_price - received_amount
+
     company = Company.objects.filter(user=request.user).first()
     return render(
         request,
@@ -798,6 +781,8 @@ def invoice(request, id):
         {
             "order": order,
             "company": company,
+            "received_amount": received_amount,
+            "remaining_balance": remaining_balance,
         }
     )
 
@@ -831,6 +816,11 @@ def invoice_pdf(request, order_id):
     )
 
     width, height = A4
+
+    payments = Payment.objects.filter(order=order, user=request.user)
+    received_amount = payments.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    remaining_balance = order.total_price - received_amount
+
     company = Company.objects.filter(user=request.user).first()
 
     # =====================================================
@@ -1134,6 +1124,16 @@ def invoice_pdf(request, order_id):
         f"Rs. {order.total_price:.2f}"
     )
 
+    y -= 22
+    pdf.setFont("Helvetica", 10)
+    pdf.drawString(400, y, "RECEIVED AMOUNT:")
+    pdf.drawRightString(width - 50, y, f"Rs. {received_amount:.2f}")
+
+    y -= 20
+    pdf.setFont("Helvetica-Bold", 10)
+    pdf.drawString(400, y, "REMAINING BALANCE:")
+    pdf.drawRightString(width - 50, y, f"Rs. {remaining_balance:.2f}")
+
     # =====================================================
     # FOOTER
     # =====================================================
@@ -1182,72 +1182,40 @@ def invoice_pdf(request, order_id):
 # =========================================================
 
 @login_required(login_url="login")
+@require_POST
 @transaction.atomic
 def delete_order(request, id):
-
     order = get_object_or_404(
         Order.objects.select_for_update(),
         id=id,
-        user=request.user
+        user=request.user,
     )
 
-    # Only POST can delete
-    if request.method == "POST":
-
-        # Payments are linked to the order (protected),
-        # so an order with payments cannot be deleted.
-        if order.payments.exists():
-            messages.error(
-                request,
-                f"Order #{order.id} has received payments, so it "
-                f"cannot be deleted."
-            )
-            return redirect("orders:orders")
-
-        items = (
-            order.items
-            .select_related("product")
-            .all()
-        )
-
-        # =================================================
-        # RETURN STOCK
-        # =================================================
-
-        for item in items:
-
-            product = (
-                Product.objects
-                .select_for_update()
-                .get(
-                    id=item.product.id,
-                    user=request.user,
-                )
-            )
-
-            product.stock += item.quantity
-
-            product.save(
-                update_fields=["stock"]
-            )
-
-        order_number = order.id
-
-        # =================================================
-        # DELETE ORDER
-        # =================================================
-
-        order.delete()
-
-        messages.success(
+    if order.payments.exists():
+        messages.error(
             request,
-            f"Order #{order_number} deleted successfully. "
-            f"Stock has been restored."
+            f"Order #{order.id} cannot be deleted because payment records exist. Financial history is protected."
         )
+        return redirect("orders:orders")
 
-    return redirect(
-        "orders:orders"
+    for item in order.items.select_related("product").all():
+        product = Product.objects.select_for_update().filter(
+            id=item.product_id,
+            user=request.user,
+        ).first()
+
+        if product:
+            product.stock += item.quantity
+            product.save(update_fields=["stock"])
+
+    order_number = order.id
+    order.delete()
+
+    messages.success(
+        request,
+        f"Order #{order_number} deleted successfully. Stock restored."
     )
+    return redirect("orders:orders")
 
 
 @login_required(login_url="login")
@@ -1315,14 +1283,17 @@ def add_payment(request, id):
     Payment.objects.create(
         order=order,
         user=request.user,
-        amount=amount,
-        note=request.POST.get("note", "").strip()[:255],
+        amount=amount
     )
 
-    # Full amount received: mark a pending order as Paid.
-    if amount == remaining and order.status == "Pending":
+    total_received = received + amount
+
+    if total_received >= order.total_price:
         order.status = "Paid"
-        order.save(update_fields=["status"])
+    else:
+        order.status = "Pending"
+
+    order.save(update_fields=["status"])
 
     messages.success(request, "Payment کامیابی سے محفوظ ہوگئی۔")
     return redirect("orders:payment_detail", id=id)

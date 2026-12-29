@@ -23,6 +23,9 @@
         <a href="{% url 'edit_company' %}?next={{ request.path|urlencode }}" class="btn btn-warning">
             <i class="bi bi-pencil-square"></i> Edit Company Details
         </a>
+        <a href="{% url 'orders:payment_detail' order.id %}" class="btn btn-success">
+            <i class="bi bi-wallet2"></i> Payments
+        </a>
         <a href="{% url 'orders:orders' %}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Back to Orders
         </a>
@@ -121,17 +124,32 @@
 
             <div class="inv-totals">
                 <div class="box">
+                    <div class="inv-label mb-1">ORDER SUMMARY</div>
                     <div class="row-line">
                         <span>Subtotal</span>
-                        <strong>Rs. {{ order.total_price }}</strong>
+                        <strong>Rs. {{ order.total_price|floatformat:2 }}</strong>
                     </div>
                     <div class="row-line">
-                        <span>Discount</span>
+                        <span>Tax (0%)</span>
                         <strong>Rs. 0.00</strong>
                     </div>
                     <div class="grand">
                         <span>GRAND TOTAL</span>
-                        <span>Rs. {{ order.total_price }}</span>
+                        <span>Rs. {{ order.total_price|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inv-totals">
+                <div class="box">
+                    <div class="inv-label mb-1">PAYMENT SUMMARY</div>
+                    <div class="row-line">
+                        <span>Received Amount</span>
+                        <strong style="color:#16a34a">Rs. {{ received_amount|floatformat:2 }}</strong>
+                    </div>
+                    <div class="row-line">
+                        <span>Remaining Balance</span>
+                        <strong style="color:{% if remaining_balance > 0 %}#dc2626{% else %}#16a34a{% endif %}">Rs. {{ remaining_balance|floatformat:2 }}</strong>
                     </div>
                 </div>
             </div>
